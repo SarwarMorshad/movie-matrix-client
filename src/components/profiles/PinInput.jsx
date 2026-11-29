@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * Four PIN boxes. One real (invisible) input sits on top, so typing, pasting,
@@ -8,6 +8,11 @@ import { useRef } from "react";
  */
 const PinInput = ({ value, onChange, onComplete, label = "4-digit PIN", error = false, disabled = false, autoFocus = false }) => {
   const inputRef = useRef(null);
+
+  // After a check (disabled while it runs), put the cursor back so the next try can be typed straight away
+  useEffect(() => {
+    if (autoFocus && !disabled) inputRef.current?.focus();
+  }, [autoFocus, disabled]);
 
   const handleChange = (e) => {
     const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
