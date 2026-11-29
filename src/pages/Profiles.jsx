@@ -15,11 +15,11 @@ const MAX_PROFILES = 5;
 // One profile in the grid: avatar square + name. In manage mode a pencil sits on top.
 const ProfileTile = ({ profile, manage, onClick }) => (
   <li>
-    <button type="button" onClick={onClick} className="group flex w-28 flex-col items-center gap-3 focus-visible:outline-none sm:w-36">
+    <button type="button" onClick={onClick} className="group flex w-28 flex-col items-center gap-3 focus-visible:outline-none sm:w-36 2xl:w-44">
       <span className="relative block">
         <ProfileAvatar
           avatar={profile.avatar}
-          className={`size-28 ring-mm-ink transition sm:size-36 group-hover:ring-[3px] group-focus-visible:ring-[3px] ${manage ? "opacity-50" : ""}`}
+          className={`size-28 ring-mm-ink transition sm:size-36 2xl:size-44 group-hover:ring-[3px] group-focus-visible:ring-[3px] ${manage ? "opacity-50" : ""}`}
         />
         {manage && (
           <span className="absolute inset-0 flex items-center justify-center">
@@ -122,9 +122,9 @@ const Profiles = () => {
               <button
                 type="button"
                 onClick={() => setView({ type: "edit", profile: null, pin: null })}
-                className="group flex w-28 flex-col items-center gap-3 focus-visible:outline-none sm:w-36"
+                className="group flex w-28 flex-col items-center gap-3 focus-visible:outline-none sm:w-36 2xl:w-44"
               >
-                <span className="flex size-28 items-center justify-center rounded-[6px] ring-mm-ink transition sm:size-36 group-hover:bg-white/10 group-hover:ring-[3px] group-focus-visible:ring-[3px]">
+                <span className="flex size-28 items-center justify-center rounded-[6px] ring-mm-ink transition sm:size-36 2xl:size-44 group-hover:bg-white/10 group-hover:ring-[3px] group-focus-visible:ring-[3px]">
                   <span className="flex size-16 items-center justify-center rounded-full bg-white/10 text-4xl text-mm-muted group-hover:text-mm-ink">
                     <FiPlus aria-hidden="true" />
                   </span>
@@ -134,7 +134,7 @@ const Profiles = () => {
             </li>
           )}
         </ul>
-        <Button variant="outline" size="lg" uppercase onClick={() => setManage(!manage)} className={manage ? "bg-mm-ink text-mm-bg hover:bg-mm-ink/85" : ""}>
+        <Button variant={manage ? "light" : "outline"} size="lg" uppercase onClick={() => setManage(!manage)}>
           {manage ? "Done" : "Manage profiles"}
         </Button>
       </div>
