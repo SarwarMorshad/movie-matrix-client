@@ -168,7 +168,7 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
         )}
       </div>
 
-      {!isNew && (
+      {!isNew && !profile.isPrimary && (
         <ConfirmDialog
           open={confirmDelete}
           title={`Delete ${profile.name}?`}
