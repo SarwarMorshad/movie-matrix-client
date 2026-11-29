@@ -89,6 +89,14 @@ export const saveUser = (user) => data(api.post("/users", user));
 export const getMe = () => data(api.get("/users/me")); // includes role and plan
 export const updateMe = (changes) => data(api.patch("/users/me", changes)); // { name?, photoURL? }
 
+// ---------- Viewer profiles ("Who's watching?") ----------
+// profile: { id, name, avatar, isPrimary, hasPin, createdAt }
+export const getProfiles = () => data(api.get("/profiles")); // creates the main profile on first use
+export const createProfile = (profile) => data(api.post("/profiles", profile)); // { name, avatar, pin? }
+export const updateProfile = (id, changes) => data(api.patch(`/profiles/${id}`, changes)); // { name?, avatar?, pin?, removePin?, currentPin? }
+export const deleteProfile = (id, currentPin) => data(api.delete(`/profiles/${id}`, { data: { currentPin } }));
+export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // 403 WRONG_PIN, 429 PIN_LOCKED
+
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));
 export const getUsersCount = () => data(api.get("/stats/users-count"));
