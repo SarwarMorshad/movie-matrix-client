@@ -1,9 +1,11 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useLocation } from "react-router";
-import { FiChevronDown, FiFilm, FiHeart, FiLogOut, FiPlus, FiUser } from "react-icons/fi";
+import { Link, NavLink, useLocation, useNavigate } from "react-router";
+import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiUser } from "react-icons/fi";
 import { AuthContext } from "../../context/AuthContext";
 import Logo from "./Logo";
 import NavSearch from "./NavSearch";
+import ProfileAvatar from "../profiles/ProfileAvatar";
+import useProfiles from "../../hooks/useProfiles";
 import { hasHero } from "../../utils/heroPages";
 
 // Netflix-style top bar: transparent over the home hero, solid once you scroll,
@@ -75,32 +77,42 @@ const BrowseMenu = ({ links }) => {
   );
 };
 
-// Square avatar + caret, opening the account menu
+// Square avatar + caret, opening the account menu: the profile in use, the other
+// profiles to switch to, "Manage profiles", then the account links
 const ProfileMenu = ({ user, onLogout }) => {
   const [open, setOpen] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
   const ref = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { profiles, current, selectProfile } = useProfiles();
   useDismiss(open, setOpen, ref);
 
+  // Without profiles (e.g. they couldn't load), fall back to the account photo or initial
   const initial = (user.displayName || user.email || "?").charAt(0).toUpperCase();
-  const avatar = (size) => (
-    <span
-      className={`flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-mm-accent font-display font-extrabold text-mm-on-accent`}
-    >
-      {user.photoURL && !imageFailed ? (
-        <img
-          src={user.photoURL}
-          alt=""
-          referrerPolicy="no-referrer"
-          onError={() => setImageFailed(true)}
-          className="size-full object-cover"
-        />
-      ) : (
-        initial
-      )}
-    </span>
-  );
+  const avatar = (size) =>
+    current ? (
+      <ProfileAvatar avatar={current.avatar} className={size} />
+    ) : (
+      <span
+        className={`flex ${size} shrink-0 items-center justify-center overflow-hidden rounded-[4px] bg-mm-accent font-display font-extrabold text-mm-on-accent`}
+      >
+        {user.photoURL && !imageFailed ? (
+          <img src={user.photoURL} alt="" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="size-full object-cover" />
+        ) : (
+          initial
+        )}
+      </span>
+    );
   const item = "flex items-center gap-3 px-4 py-2.5 text-sm text-mm-ink hover:underline";
+  const others = (profiles || []).filter((p) => p.id !== current?.id);
+
+  // A locked profile asks for its PIN on the profiles page, then comes back here
+  const switchTo = (profile) => {
+    setOpen(false);
+    if (profile.hasPin) navigate("/profiles", { state: { from: location, unlock: profile.id } });
+    else selectProfile(profile.id);
+  };
 
   return (
     <div ref={ref} className="relative">
@@ -109,7 +121,7 @@ const ProfileMenu = ({ user, onLogout }) => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Account menu"
+        aria-label={current ? `Account menu, watching as ${current.name}` : "Account menu"}
         className="flex items-center gap-2 text-mm-ink"
       >
         {avatar("size-8")}
@@ -117,18 +129,31 @@ const ProfileMenu = ({ user, onLogout }) => {
       </button>
 
       {open && (
-        <div
-          role="menu"
-          className="absolute top-full right-0 z-50 mt-4 w-60 border border-white/15 bg-black/95 shadow-2xl"
-        >
+        <div role="menu" className="absolute top-full right-0 z-50 mt-4 w-64 border border-white/15 bg-black/95 shadow-2xl">
           <div className="flex items-center gap-3 px-4 py-3">
             {avatar("size-8")}
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-mm-ink">{user.displayName || "Member"}</p>
+              <p className="truncate text-sm font-semibold text-mm-ink">{current?.name || user.displayName || "Member"}</p>
               <p className="truncate text-xs text-mm-muted">{user.email}</p>
             </div>
           </div>
-          <div className="flex flex-col py-1" onClick={() => setOpen(false)}>
+
+          {profiles && (
+            <div className="flex flex-col border-t border-white/15 py-1">
+              {others.map((p) => (
+                <button key={p.id} role="menuitem" type="button" onClick={() => switchTo(p)} className={`${item} w-full text-left`}>
+                  <ProfileAvatar avatar={p.avatar} className="size-7" />
+                  <span className="truncate">{p.name}</span>
+                  {p.hasPin && <FiLock aria-label="PIN lock on" className="ml-auto shrink-0 text-xs text-mm-muted" />}
+                </button>
+              ))}
+              <Link role="menuitem" to="/profiles?manage=1" onClick={() => setOpen(false)} className={item}>
+                <FiEdit2 aria-hidden="true" className="text-mm-muted" /> Manage profiles
+              </Link>
+            </div>
+          )}
+
+          <div className="flex flex-col border-t border-white/15 py-1" onClick={() => setOpen(false)}>
             <Link role="menuitem" to="/profile" className={item}>
               <FiUser aria-hidden="true" className="text-mm-muted" /> Account
             </Link>

@@ -1,13 +1,27 @@
-import { Outlet, useLocation } from "react-router";
+import { useContext } from "react";
+import { Navigate, Outlet, useLocation } from "react-router";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
-import { hasHero, isAuthPage } from "../utils/heroPages";
+import { Spinner } from "../components/ui";
+import { AuthContext } from "../context/AuthContext";
+import useProfiles from "../hooks/useProfiles";
+import { hasHero, isFullScreenPage } from "../utils/heroPages";
 
 const MainLayout = () => {
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const { pathname } = location;
+  const { user } = useContext(AuthContext);
+  const { profiles, current, failed } = useProfiles();
 
-  // Log in / sign up pages fill the screen on their own: no navbar or footer
-  if (isAuthPage(pathname)) {
+  // Signed in but no profile picked yet: ask "Who's watching?" first, then come back here.
+  // (If the profiles can't be loaded at all, the app carries on without them.)
+  if (user && !failed && !current && !isFullScreenPage(pathname)) {
+    if (!profiles) return <Spinner fullPage label="Loading profiles" />;
+    return <Navigate to="/profiles" replace state={{ from: location }} />;
+  }
+
+  // Log in / sign up and "Who's watching?" fill the screen on their own: no navbar or footer
+  if (isFullScreenPage(pathname)) {
     return (
       <div className="flex min-h-screen flex-col bg-mm-bg text-mm-ink">
         <Outlet />
