@@ -19,6 +19,7 @@ import Profile from "../pages/Profile";
 import Plans from "../pages/Plans";
 import FilmDetails from "../pages/FilmDetails";
 import Search from "../pages/Search";
+import Profiles from "../pages/Profiles";
 
 const router = createBrowserRouter([
   {
@@ -122,6 +123,11 @@ const router = createBrowserRouter([
       {
         path: "/search",
         element: <Search />,
+      },
+      {
+        // "Who's watching?" (signed-in users are sent here until they pick a profile)
+        path: "/profiles",
+        element: <Profiles />,
       },
     ],
   },

@@ -8,3 +8,7 @@ export const hasHero = (pathname) => HERO_PAGES.some((pattern) => pattern.test(p
 const AUTH_PAGES = ["/login", "/register", "/forgot-password", "/verify-email"];
 
 export const isAuthPage = (pathname) => AUTH_PAGES.includes(pathname);
+
+// Pages that fill the screen on their own (no navbar or footer): the auth pages
+// and "Who's watching?"
+export const isFullScreenPage = (pathname) => isAuthPage(pathname) || pathname === "/profiles";
