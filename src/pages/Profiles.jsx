@@ -51,7 +51,11 @@ const Profiles = () => {
   const [params, setParams] = useSearchParams();
   const manage = params.get("manage") === "1";
   // null = the grid; { type: "pin", profile, next: "open" | "edit" }; { type: "edit", profile (null = new), pin }
-  const [view, setView] = useState(null);
+  // Coming from the navbar to switch to a locked profile? Start on its PIN screen.
+  const [view, setView] = useState(() => {
+    const target = location.state?.unlock && profiles?.find((p) => p.id === location.state.unlock);
+    return target ? { type: "pin", profile: target, next: "open" } : null;
+  });
   const from = location.state?.from?.pathname || "/";
 
   if (!loading && !user) return <Navigate to="/login" replace />;
