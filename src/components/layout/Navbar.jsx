@@ -16,7 +16,7 @@ const NAV_LINKS = [
   { to: "/tv", label: "TV Shows" },
   { to: "/movies", label: "Movies" },
   { to: "/my-watchlist", label: "My List", auth: true },
-  { to: "/my-collection", label: "My Collection", auth: true },
+  { to: "/my-collection", label: "My Collection", auth: true, notForKids: true },
 ];
 
 // Closes a popup on outside click or Escape
@@ -85,7 +85,7 @@ const ProfileMenu = ({ user, onLogout }) => {
   const ref = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
-  const { profiles, current, selectProfile } = useProfiles();
+  const { profiles, current, isKids, selectProfile } = useProfiles();
   useDismiss(open, setOpen, ref);
 
   // Without profiles (e.g. they couldn't load), fall back to the account photo or initial
@@ -147,25 +147,34 @@ const ProfileMenu = ({ user, onLogout }) => {
                   {p.hasPin && <FiLock aria-label="PIN lock on" className="ml-auto shrink-0 text-xs text-mm-muted" />}
                 </button>
               ))}
-              <Link role="menuitem" to="/profiles?manage=1" onClick={() => setOpen(false)} className={item}>
-                <FiEdit2 aria-hidden="true" className="text-mm-muted" /> Manage profiles
-              </Link>
+              {!isKids && (
+                <Link role="menuitem" to="/profiles?manage=1" onClick={() => setOpen(false)} className={item}>
+                  <FiEdit2 aria-hidden="true" className="text-mm-muted" /> Manage profiles
+                </Link>
+              )}
             </div>
           )}
 
+          {/* Kids profiles only get My List here */}
           <div className="flex flex-col border-t border-white/15 py-1" onClick={() => setOpen(false)}>
-            <Link role="menuitem" to="/profile" className={item}>
-              <FiUser aria-hidden="true" className="text-mm-muted" /> Account
-            </Link>
+            {!isKids && (
+              <Link role="menuitem" to="/profile" className={item}>
+                <FiUser aria-hidden="true" className="text-mm-muted" /> Account
+              </Link>
+            )}
             <Link role="menuitem" to="/my-watchlist" className={item}>
               <FiHeart aria-hidden="true" className="text-mm-muted" /> My List
             </Link>
-            <Link role="menuitem" to="/my-collection" className={item}>
-              <FiFilm aria-hidden="true" className="text-mm-muted" /> My Collection
-            </Link>
-            <Link role="menuitem" to="/add-movie" className={item}>
-              <FiPlus aria-hidden="true" className="text-mm-muted" /> Add a movie
-            </Link>
+            {!isKids && (
+              <>
+                <Link role="menuitem" to="/my-collection" className={item}>
+                  <FiFilm aria-hidden="true" className="text-mm-muted" /> My Collection
+                </Link>
+                <Link role="menuitem" to="/add-movie" className={item}>
+                  <FiPlus aria-hidden="true" className="text-mm-muted" /> Add a movie
+                </Link>
+              </>
+            )}
           </div>
           <button
             role="menuitem"
@@ -183,6 +192,7 @@ const ProfileMenu = ({ user, onLogout }) => {
 
 const Navbar = () => {
   const { user, logOut } = useContext(AuthContext);
+  const { isKids } = useProfiles();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
 
@@ -193,7 +203,7 @@ const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const links = NAV_LINKS.filter((l) => !l.auth || user);
+  const links = NAV_LINKS.filter((l) => (!l.auth || user) && !(isKids && l.notForKids));
   const handleLogout = () => logOut().catch((error) => console.error("Logout error:", error));
 
   // Only the home page has a hero to sit on; elsewhere the bar is always solid
@@ -209,6 +219,11 @@ const Navbar = () => {
     >
       <nav aria-label="Main" className="flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:h-[68px] lg:px-14">
         <Logo />
+        {isKids && (
+          <span className="-ml-1 rounded-full bg-mm-accent px-2.5 py-0.5 font-display text-xs font-extrabold tracking-wider text-mm-on-accent uppercase sm:-ml-3">
+            Kids
+          </span>
+        )}
 
         {!minimal && (
           <>
@@ -233,6 +248,14 @@ const Navbar = () => {
 
         <div className="ml-auto flex items-center gap-3 sm:gap-5">
           {!minimal && <NavSearch />}
+          {isKids && (
+            <Link
+              to="/profiles"
+              className="rounded-[4px] border border-white/60 px-3 py-1 text-sm font-semibold whitespace-nowrap text-mm-ink hover:border-mm-ink hover:bg-white/10"
+            >
+              Exit Kids
+            </Link>
+          )}
           {user ? (
             <ProfileMenu user={user} onLogout={handleLogout} />
           ) : (

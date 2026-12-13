@@ -33,6 +33,11 @@ const ProfileTile = ({ profile, manage, onClick }) => (
         <span className="truncate text-base sm:text-lg">{profile.name}</span>
         {profile.hasPin && <FiLock aria-label="PIN lock on" className="shrink-0 text-sm" />}
       </span>
+      {profile.isKids && (
+        <span className="-mt-1 rounded-full bg-mm-accent px-2.5 py-0.5 font-display text-[11px] font-extrabold tracking-wider text-mm-on-accent uppercase">
+          Kids
+        </span>
+      )}
       <span className="sr-only">{manage ? "Edit profile" : "Open profile"}</span>
     </button>
   </li>

@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { FaPlay } from "react-icons/fa";
 import * as api from "../api/api";
+import KidsBlocked from "../components/kids/KidsBlocked";
 import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import SeriesCard from "../components/tv/SeriesCard";
 import SeasonEpisodes from "../components/tv/SeasonEpisodes";
@@ -22,7 +23,7 @@ const SeriesDetails = () => {
   const { id } = useParams();
   const [params, setParams] = useSearchParams();
   const [series, setSeries] = useState(null);
-  const [status, setStatus] = useState("loading"); // loading | ready | notFound | error
+  const [status, setStatus] = useState("loading"); // loading | ready | notFound | kids | error
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   useEffect(() => {
@@ -35,7 +36,11 @@ const SeriesDetails = () => {
         setSeries(data);
         setStatus("ready");
       })
-      .catch((error) => !cancelled && setStatus(error.response?.status === 404 ? "notFound" : "error"));
+      .catch((error) => {
+        if (cancelled) return;
+        if (error.response?.data?.code === "KIDS_BLOCKED") setStatus("kids");
+        else setStatus(error.response?.status === 404 ? "notFound" : "error");
+      });
     window.scrollTo({ top: 0 });
     return () => {
       cancelled = true;
@@ -43,6 +48,7 @@ const SeriesDetails = () => {
   }, [id]);
 
   if (status === "loading") return <Spinner fullPage label="Loading series" />;
+  if (status === "kids") return <KidsBlocked />;
   if (status !== "ready") {
     return (
       <div className="flex flex-col items-center gap-3 px-6 pt-40 pb-24 text-center">

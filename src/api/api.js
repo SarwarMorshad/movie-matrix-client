@@ -33,6 +33,21 @@ api.interceptors.response.use(
   }
 );
 
+// While a Kids profile is in use, catalogue requests ask the server for titles
+// up to PG only (?kids=1). ProfileProvider switches this on and off.
+let kidsMode = false;
+export const setKidsMode = (on) => {
+  kidsMode = Boolean(on);
+};
+export const isKidsMode = () => kidsMode;
+const KIDS_FILTERED = /^\/(films|tv|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
+api.interceptors.request.use((config) => {
+  if (kidsMode && (config.method || "get") === "get" && KIDS_FILTERED.test(config.url || "")) {
+    config.params = { ...config.params, kids: 1 };
+  }
+  return config;
+});
+
 const data = (request) => request.then((res) => res.data);
 
 // ---------- Movies ----------

@@ -9,6 +9,9 @@ import { Button, ConfirmDialog, PosterCard, SectionHeader, Spinner } from "../co
 import MovieReviews from "../components/movie/MovieReviews";
 import MyListButton from "../components/common/MyListButton";
 import { formatRating, formatRuntime } from "../utils/format";
+import useProfiles from "../hooks/useProfiles";
+import KidsBlocked from "../components/kids/KidsBlocked";
+import { KIDS_MEMBER_GENRES } from "../config/kids";
 
 const Fact = ({ label, children }) =>
   children ? (
@@ -25,6 +28,7 @@ const MovieDetails = () => {
 
   const [movie, setMovie] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | notFound | error
+  const { isKids } = useProfiles();
   const [similar, setSimilar] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -71,6 +75,7 @@ const MovieDetails = () => {
   };
 
   if (status === "loading") return <Spinner fullPage label="Loading movie" />;
+  if (status === "ready" && isKids && !KIDS_MEMBER_GENRES.includes(movie.genre)) return <KidsBlocked />;
   if (status !== "ready") {
     return (
       <div className="flex flex-col items-center gap-3 px-6 pt-40 pb-24 text-center">

@@ -23,6 +23,7 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
   // PIN: "keep" (unchanged), "set" (new PIN typed below) or "remove"
   const [pinAction, setPinAction] = useState(profile?.hasPin ? "keep" : "none");
   const [pin, setPin] = useState("");
+  const [isKids, setIsKids] = useState(Boolean(profile?.isKids));
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -50,9 +51,9 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
     try {
       let saved;
       if (isNew) {
-        saved = await api.createProfile({ name: cleanName, avatar, ...(pinAction === "set" ? { pin } : {}) });
+        saved = await api.createProfile({ name: cleanName, avatar, isKids, ...(pinAction === "set" ? { pin } : {}) });
       } else {
-        const changes = { name: cleanName, avatar };
+        const changes = { name: cleanName, avatar, ...(profile.isPrimary ? {} : { isKids }) };
         if (pinAction === "set") Object.assign(changes, { pin, currentPin: verifiedPin });
         if (pinAction === "remove") Object.assign(changes, { removePin: true, currentPin: verifiedPin });
         saved = await api.updateProfile(profile.id, changes);
@@ -121,6 +122,24 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
               ))}
             </div>
           </fieldset>
+
+          {!profile?.isPrimary && (
+            <fieldset className="flex flex-col gap-3">
+              <legend className="mb-1 text-sm font-semibold text-mm-ink">Kids</legend>
+              <label className="flex items-start gap-3 text-sm text-mm-ink">
+                <input
+                  type="checkbox"
+                  checked={isKids}
+                  onChange={(e) => setIsKids(e.target.checked)}
+                  className="checkbox checkbox-sm mt-0.5 rounded-[4px] border-white/40 checked:border-mm-accent checked:bg-mm-accent checked:text-mm-on-accent"
+                />
+                <span>
+                  Kids profile
+                  <span className="block text-xs text-mm-muted">Only shows movies and TV rated up to PG, with a simpler menu.</span>
+                </span>
+              </label>
+            </fieldset>
+          )}
 
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-1 text-sm font-semibold text-mm-ink">Profile lock</legend>
