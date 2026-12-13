@@ -5,6 +5,7 @@ import HeroSlider from "../components/home/HeroSlider";
 import FilmCard from "../components/film/FilmCard";
 import SeriesCard from "../components/tv/SeriesCard";
 import { MediaRow, PosterCard, Spinner } from "../components/ui";
+import useProfiles from "../hooks/useProfiles";
 
 const filmCard = (film) => <FilmCard film={film} />;
 const seriesCard = (series) => <SeriesCard series={series} />;
@@ -49,6 +50,7 @@ const pickHero = (films = [], series = []) => {
 const BrowseHome = () => {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState({}); // row id -> items
+  const { isKids } = useProfiles();
 
   useEffect(() => {
     // Each row loads on its own, so one failing request doesn't blank the page
@@ -88,7 +90,7 @@ const BrowseHome = () => {
             items={row.skipHero ? (items[row.id] || []).filter((t) => !inHero.has(`${t.type}-${t.id}`)) : items[row.id]}
             renderItem={row.renderItem}
             getKey={row.getKey}
-            action={row.action}
+            action={isKids && row.action === SEE_MEMBERS ? undefined : row.action} // the full members' catalogue isn't for kids
           />
         ))}
       </div>
