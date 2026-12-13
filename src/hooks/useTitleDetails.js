@@ -7,7 +7,8 @@ const LOADERS = { film: api.getFilm, series: api.getSeries };
 const cache = new Map(); // key -> promise
 const loaded = new Map(); // key -> details, once the promise has resolved
 
-const keyOf = (type, id) => `${type}-${id}`;
+// Kids profiles get their own entries: the server answers them differently
+const keyOf = (type, id) => `${type}-${id}${api.isKidsMode() ? "-kids" : ""}`;
 
 const load = (type, id) => {
   const key = keyOf(type, id);

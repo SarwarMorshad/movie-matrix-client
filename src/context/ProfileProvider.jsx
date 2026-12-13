@@ -24,7 +24,8 @@ const writeSaved = (uid, id) => {
 /**
  * Viewer profiles of the signed-in account ("Who's watching?").
  *
- *   profiles      [{ id, name, avatar, isPrimary, hasPin }] — null while loading or signed out
+ *   profiles      [{ id, name, avatar, isPrimary, isKids, hasPin }] — null while loading or signed out
+ *   isKids        true while a Kids profile is in use (the catalogue is then limited to PG)
  *   current       the profile in use, or null (then the app asks "Who's watching?")
  *   failed        true if the list couldn't be loaded (the app then works without profiles)
  *   selectProfile(id)   use this profile (after its PIN, if it has one)
@@ -77,7 +78,9 @@ const ProfileProvider = ({ children }) => {
 
   const value = useMemo(() => {
     const current = profiles?.find((p) => p.id === currentId) ?? null;
-    return { profiles, current, failed, selectProfile, leaveProfile, refresh };
+    // Set while rendering (not in an effect), so pages' first requests already use it
+    api.setKidsMode(current?.isKids);
+    return { profiles, current, isKids: Boolean(current?.isKids), failed, selectProfile, leaveProfile, refresh };
   }, [profiles, currentId, failed, selectProfile, leaveProfile, refresh]);
 
   return <ProfileContext.Provider value={value}>{children}</ProfileContext.Provider>;
