@@ -57,6 +57,9 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
         if (pinAction === "set") Object.assign(changes, { pin, currentPin: verifiedPin });
         if (pinAction === "remove") Object.assign(changes, { removePin: true, currentPin: verifiedPin });
         saved = await api.updateProfile(profile.id, changes);
+        // A new PIN comes with a fresh token for this device; a removed PIN needs none
+        if (pinAction === "set") api.saveProfileToken(profile.id, saved.token);
+        if (pinAction === "remove") api.saveProfileToken(profile.id, null);
       }
       toast.success(isNew ? `Added ${saved.name}` : "Profile saved");
       onSaved(saved);
@@ -73,6 +76,7 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
     setDeleting(true);
     try {
       await api.deleteProfile(profile.id, verifiedPin);
+      api.saveProfileToken(profile.id, null);
       toast.success(`Deleted ${profile.name}`);
       onDeleted(profile);
     } catch (err) {

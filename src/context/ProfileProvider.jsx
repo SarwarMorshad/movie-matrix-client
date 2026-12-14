@@ -55,8 +55,11 @@ const ProfileProvider = ({ children }) => {
   }, [uid]);
 
   useEffect(() => {
-    // Signing out forgets the choice, so the next sign-in asks "Who's watching?" again
-    if (lastUid.current && lastUid.current !== uid) writeSaved(lastUid.current, null);
+    // Signing out forgets the choice and every unlocked PIN, so the next sign-in asks again
+    if (lastUid.current && lastUid.current !== uid) {
+      writeSaved(lastUid.current, null);
+      api.forgetProfileTokens();
+    }
     lastUid.current = uid;
 
     setProfiles(null);
@@ -76,10 +79,21 @@ const ProfileProvider = ({ children }) => {
 
   const leaveProfile = useCallback(() => selectProfile(null), [selectProfile]);
 
+  // The server stopped accepting this profile (PIN changed on another device, or deleted)
+  useEffect(() => {
+    const onRejected = () => {
+      leaveProfile();
+      refresh().catch(() => {});
+    };
+    window.addEventListener("mm:profile-rejected", onRejected);
+    return () => window.removeEventListener("mm:profile-rejected", onRejected);
+  }, [leaveProfile, refresh]);
+
   const value = useMemo(() => {
     const current = profiles?.find((p) => p.id === currentId) ?? null;
-    // Set while rendering (not in an effect), so pages' first requests already use it
+    // Set while rendering (not in an effect), so pages' first requests already use them
     api.setKidsMode(current?.isKids);
+    api.setActiveProfile(current?.id);
     return { profiles, current, isKids: Boolean(current?.isKids), failed, selectProfile, leaveProfile, refresh };
   }, [profiles, currentId, failed, selectProfile, leaveProfile, refresh]);
 
