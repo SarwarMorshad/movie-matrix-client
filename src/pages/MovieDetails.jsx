@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import toast from "react-hot-toast";
 import { FiEdit2, FiTrash2 } from "react-icons/fi";
 import * as api from "../api/api";
+import useRecordView from "../hooks/useRecordView";
 import { AuthContext } from "../context/AuthContext";
 import { Button, ConfirmDialog, PosterCard, SectionHeader, Spinner } from "../components/ui";
 import MovieReviews from "../components/movie/MovieReviews";
@@ -29,6 +30,7 @@ const MovieDetails = () => {
   const [movie, setMovie] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | notFound | error
   const { isKids } = useProfiles();
+  useRecordView("movie", id, status === "ready" && !(isKids && !KIDS_MEMBER_GENRES.includes(movie?.genre)));
   const [similar, setSimilar] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);

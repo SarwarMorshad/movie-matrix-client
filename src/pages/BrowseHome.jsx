@@ -10,6 +10,9 @@ import useProfiles from "../hooks/useProfiles";
 const filmCard = (film) => <FilmCard film={film} />;
 const seriesCard = (series) => <SeriesCard series={series} />;
 const memberCard = (movie) => <PosterCard movie={movie} />;
+// "Recently viewed" mixes all three kinds of title
+const anyCard = (item) => (item.type === "film" ? filmCard(item) : item.type === "series" ? seriesCard(item) : memberCard(item));
+const anyKey = (item) => `${item.type}-${item.id ?? item._id}`;
 const memberKey = (movie) => movie._id;
 const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 
@@ -17,6 +20,8 @@ const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 // with the members' own movies in between. `load` returns the row's items.
 const ROWS = [
   { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skipHero: true },
+  // The profile's own history; empty (so hidden) until it has opened a few titles
+  { id: "recently-viewed", title: "Recently viewed", load: () => api.getHistory(20), renderItem: anyCard, getKey: anyKey },
   { id: "tv-trending", title: "Trending TV shows", load: () => api.getTvList("trending"), renderItem: seriesCard, skipHero: true, action: { label: "See all", to: "/tv" } },
   { id: "films-popular", title: "Popular movies", load: () => api.getFilmList("popular"), renderItem: filmCard, action: { label: "See all", to: "/movies" } },
   { id: "tv-popular", title: "Popular TV shows", load: () => api.getTvList("popular"), renderItem: seriesCard },
@@ -29,8 +34,8 @@ const ROWS = [
   { id: "members-new", title: "Just added by members", load: () => api.getRecentMovies(20), renderItem: memberCard, getKey: memberKey, action: SEE_MEMBERS },
 ];
 
-// TMDB lists come as { results }, the members' lists as plain arrays
-const itemsOf = (value) => (Array.isArray(value) ? value : value?.results || []);
+// TMDB lists come as { results }, history as { items }, the members' lists as plain arrays
+const itemsOf = (value) => (Array.isArray(value) ? value : value?.results || value?.items || []);
 
 // Hero slides: the top 3 trending films and top 3 trending series that have a backdrop,
 // taking turns (film, series, film, …), each keeping its place in its own trending list
