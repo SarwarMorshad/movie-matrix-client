@@ -1,7 +1,9 @@
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { FiEdit2, FiLock, FiPlus } from "react-icons/fi";
+import * as api from "../api/api";
+import { planFor } from "../config/plans";
 import { AuthContext } from "../context/AuthContext";
 import useProfiles from "../hooks/useProfiles";
 import Logo from "../components/layout/Logo";
@@ -62,6 +64,20 @@ const Profiles = () => {
     return target ? { type: "pin", profile: target, next: "open" } : null;
   });
   const from = location.state?.from?.pathname || "/";
+  // The plan decides how many profiles may be added, and whether Kids profiles are allowed
+  const [plan, setPlan] = useState(null); // { key, limits } once loaded
+
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    api
+      .getMe()
+      .then((me) => alive && setPlan({ key: me.plan || "free", limits: me.limits || null }))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [user]);
 
   if (!loading && !user) return <Navigate to="/login" replace />;
 
@@ -112,9 +128,12 @@ const Profiles = () => {
         onSaved={afterChange}
         onDeleted={afterChange}
         onCancel={() => setView(null)}
+        kidsAllowed={plan?.limits?.kids ?? true}
       />
     );
   } else {
+    const planLimit = plan?.limits?.profiles ?? MAX_PROFILES;
+    const atPlanLimit = profiles.length >= planLimit && planLimit < MAX_PROFILES;
     content = (
       <div className="flex flex-col items-center gap-10 text-center md:gap-14">
         <h1 className="font-display text-4xl font-extrabold text-mm-ink md:text-6xl">{manage ? "Manage profiles" : "Who's watching?"}</h1>
@@ -122,7 +141,28 @@ const Profiles = () => {
           {profiles.map((p) => (
             <ProfileTile key={p.id} profile={p} manage={manage} onClick={() => choose(p)} />
           ))}
-          {profiles.length < MAX_PROFILES && (
+          {atPlanLimit && (
+            // The plan is full: say so up front and offer the Plans page, instead of a form that would be refused
+            <li>
+              <button
+                type="button"
+                onClick={() => navigate("/plans")}
+                className="group flex w-28 flex-col items-center gap-3 focus-visible:outline-none sm:w-36 2xl:w-44"
+              >
+                <span className="flex size-28 items-center justify-center rounded-[6px] border-2 border-dashed border-white/20 ring-mm-ink transition sm:size-36 2xl:size-44 group-hover:border-transparent group-hover:bg-white/10 group-hover:ring-[3px] group-focus-visible:ring-[3px]">
+                  <span className="flex size-16 items-center justify-center rounded-full bg-white/10 text-3xl text-mm-muted group-hover:text-mm-accent">
+                    <FiLock aria-hidden="true" />
+                  </span>
+                </span>
+                <span className="text-base text-mm-muted group-hover:text-mm-ink sm:text-lg">Add profile</span>
+                <span className="-mt-2 text-xs text-mm-faint">
+                  {planFor(plan.key).name}: {planLimit === 1 ? "1 profile" : `up to ${planLimit} profiles`} ·{" "}
+                  <span className="font-semibold text-mm-accent">Upgrade</span>
+                </span>
+              </button>
+            </li>
+          )}
+          {!atPlanLimit && profiles.length < MAX_PROFILES && (
             <li>
               <button
                 type="button"
