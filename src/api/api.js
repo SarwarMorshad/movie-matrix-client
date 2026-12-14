@@ -48,6 +48,56 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// The profile in use goes with every request (ProfileProvider sets it). A PIN-locked
+// profile also sends the token the server gave when its PIN was entered.
+let activeProfileId = null;
+export const setActiveProfile = (id) => {
+  activeProfileId = id || null;
+};
+const tokenKey = (id) => `mm.profileToken.${id}`;
+export const saveProfileToken = (id, token) => {
+  try {
+    if (token) localStorage.setItem(tokenKey(id), token);
+    else localStorage.removeItem(tokenKey(id));
+  } catch {
+    // storage blocked: the PIN is simply asked again next time
+  }
+};
+export const forgetProfileTokens = () => {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith("mm.profileToken."))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // nothing to forget
+  }
+};
+const readProfileToken = (id) => {
+  try {
+    return localStorage.getItem(tokenKey(id));
+  } catch {
+    return null;
+  }
+};
+api.interceptors.request.use((config) => {
+  if (activeProfileId) {
+    config.headers["X-Profile-Id"] = activeProfileId;
+    const token = readProfileToken(activeProfileId);
+    if (token) config.headers["X-Profile-Token"] = token;
+  }
+  return config;
+});
+// The server no longer accepts this profile here (its PIN was changed elsewhere, or it was
+// deleted): ProfileProvider hears this and goes back to "Who's watching?"
+api.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    const code = error.response?.data?.code;
+    if (code === "PROFILE_LOCKED" || code === "PROFILE_NOT_FOUND") window.dispatchEvent(new Event("mm:profile-rejected"));
+    return Promise.reject(error);
+  }
+);
+
 const data = (request) => request.then((res) => res.data);
 
 // ---------- Movies ----------
@@ -110,7 +160,14 @@ export const getProfiles = () => data(api.get("/profiles")); // creates the main
 export const createProfile = (profile) => data(api.post("/profiles", profile)); // { name, avatar, pin? }
 export const updateProfile = (id, changes) => data(api.patch(`/profiles/${id}`, changes)); // { name?, avatar?, pin?, removePin?, currentPin? }
 export const deleteProfile = (id, currentPin) => data(api.delete(`/profiles/${id}`, { data: { currentPin } }));
-export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // 403 WRONG_PIN, 429 PIN_LOCKED
+export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // -> { unlocked, token? }; 403 WRONG_PIN, 429 PIN_LOCKED
+
+// ---------- Viewing history ("Recently viewed"), for the profile in use ----------
+// item: { type: "film" | "series" | "movie", viewedAt, ...card }
+export const getHistory = (limit = 20) => data(api.get("/history/me", { params: { limit } })); // -> { items }
+export const recordView = (type, id) => data(api.post("/history", { type, id }));
+export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${type}/${id}`));
+export const clearHistory = () => data(api.delete("/history/me"));
 
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));

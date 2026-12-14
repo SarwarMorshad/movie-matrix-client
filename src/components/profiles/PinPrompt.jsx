@@ -19,7 +19,8 @@ const PinPrompt = ({ profile, onUnlocked, onCancel, purpose = "open" }) => {
     setBusy(true);
     setError("");
     try {
-      await api.unlockProfile(profile.id, digits);
+      const { token } = await api.unlockProfile(profile.id, digits);
+      api.saveProfileToken(profile.id, token); // proves to the server this device knows the PIN
       onUnlocked(digits);
     } catch (err) {
       setPin("");
