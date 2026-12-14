@@ -1,4 +1,5 @@
 import { useContext, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 import { useSearchParams } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../context/AuthContext";
@@ -15,6 +16,8 @@ const Profile = () => {
   const [searchParams] = useSearchParams(); // ?edit=1 opens the editor (old /edit-profile links)
   const [stats, setStats] = useState(null);
   const [planKey, setPlanKey] = useState("free");
+  const [billing, setBilling] = useState(null);
+  const billingReturn = searchParams.get("billing") === "updated"; // ?billing=updated: back from Stripe
 
   useEffect(() => {
     let alive = true;
@@ -25,14 +28,21 @@ const Profile = () => {
     ])
       .then(([myList, moviesAdded, reviews]) => alive && setStats({ myList, moviesAdded, reviews }))
       .catch(() => alive && setStats({ myList: 0, moviesAdded: 0, reviews: 0 }));
-    api
-      .getMe()
-      .then((me) => alive && setPlanKey(me.plan || "free"))
+    // Back from Stripe's billing page: read the subscription from Stripe right away,
+    // so a cancellation shows without waiting for Stripe's notification
+    const back = billingReturn;
+    (back ? api.syncBilling() : api.getMe())
+      .then((me) => {
+        if (!alive) return;
+        setPlanKey(me.plan || "free");
+        setBilling(me.billing || null);
+        if (back) toast.success("Billing updated");
+      })
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [billingReturn]);
 
   return (
     <>
@@ -45,7 +55,7 @@ const Profile = () => {
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 pb-20 sm:px-8">
         <StatTiles stats={stats} />
         <div className="grid gap-6 lg:grid-cols-2">
-          <MembershipCard planKey={planKey} />
+          <MembershipCard planKey={planKey} billing={billing} />
           <AccountDetails />
         </div>
       </div>

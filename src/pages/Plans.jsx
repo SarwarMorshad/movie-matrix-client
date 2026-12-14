@@ -51,8 +51,17 @@ const NextStep = ({ user, plan, billing, currentPlan }) => {
     );
   }
   if (!plan.price.monthly) {
-    // Cancelling a paid plan (back to Free) comes with the billing page
-    return <p className="text-sm text-mm-muted">You'll be able to cancel and move back to Free from your billing settings.</p>;
+    // Back to Free = cancel the paid plan in Stripe's billing page (reached from the profile)
+    return (
+      <div className="flex flex-col items-center gap-3 text-center">
+        <p className="max-w-md text-sm text-mm-muted">
+          To move back to Free, cancel your plan in Manage billing. You keep your paid plan until the end of the period you paid for.
+        </p>
+        <Button size="lg" variant="secondary" to="/profile" className="w-full sm:w-80">
+          Go to Manage billing
+        </Button>
+      </div>
+    );
   }
   return (
     <>
