@@ -14,7 +14,7 @@ const SECTIONS = [
  * <AdminLayout title="Users" description="…">…</AdminLayout>
  */
 const AdminLayout = ({ title, description, actions, children }) => (
-  <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 lg:flex-row lg:gap-10">
+  <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-8 px-4 pt-8 pb-20 sm:px-8 lg:flex-row lg:gap-10">
     <aside className="lg:w-56 lg:shrink-0">
       <p className="mb-3 flex items-center gap-2 font-display text-xs font-bold tracking-[0.18em] text-mm-accent uppercase">
         <FiShield aria-hidden="true" /> Admin
