@@ -1,5 +1,6 @@
 import { useContext, useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router";
 import { FiLock } from "react-icons/fi";
 import { AuthContext } from "../context/AuthContext";
 import * as api from "../api/api";
@@ -15,7 +16,25 @@ import PlansFaq from "../components/plans/PlansFaq";
 // The button under the cards: what happens next depends on who is looking
 const NextStep = ({ user, plan, billing, currentPlan }) => {
   const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
   useEffect(() => setNotice(""), [plan.key, billing]);
+
+  // Off to Stripe's secure payment page; it sends the member back to /plans/success
+  const checkout = async () => {
+    setBusy(true);
+    setNotice("");
+    try {
+      const { url } = await api.startCheckout(plan.key, billing);
+      window.location.assign(url);
+    } catch (error) {
+      setNotice(
+        error.response?.data?.code === "PAYMENTS_OFF"
+          ? "Payments aren't switched on yet. Nothing was charged."
+          : error.response?.data?.message || "Couldn't open checkout. Please try again."
+      );
+      setBusy(false);
+    }
+  };
 
   if (!user) {
     return (
@@ -32,21 +51,21 @@ const NextStep = ({ user, plan, billing, currentPlan }) => {
     );
   }
   if (!plan.price.monthly) {
-    // Going back to Free happens through billing, which arrives with checkout
-    return (
-      <p className="text-sm text-mm-muted">Moving back to Free will be possible from your profile once paid plans open.</p>
-    );
+    // Cancelling a paid plan (back to Free) comes with the billing page
+    return <p className="text-sm text-mm-muted">You'll be able to cancel and move back to Free from your billing settings.</p>;
   }
   return (
     <>
       <Button
         size="lg"
         icon={<FiLock />}
-        onClick={() => setNotice(`Secure checkout for ${plan.name} opens soon. You're on Free until then and nothing is charged.`)}
+        onClick={checkout}
+        disabled={busy}
         className="w-full sm:w-80"
       >
-        Continue with {plan.name} · {formatPrice(plan.price[billing])}
+        {busy ? "Opening secure checkout…" : `Continue with ${plan.name} · ${formatPrice(plan.price[billing])}`}
       </Button>
+      <p className="text-xs text-mm-faint">Test mode: pay with card 4242 4242 4242 4242, any future date and any CVC.</p>
       {notice && (
         <p role="status" className="max-w-md text-center text-sm text-mm-accent">
           {notice}
@@ -62,6 +81,8 @@ const Plans = () => {
   const [billing, setBilling] = useState("monthly");
   const [currentPlan, setCurrentPlan] = useState(user ? "free" : null);
   const [selected, setSelected] = useState("pro");
+  const [params] = useSearchParams();
+  const cancelled = params.get("checkout") === "cancelled"; // back from Stripe without paying
 
   useEffect(() => {
     if (!user) return;
@@ -114,6 +135,11 @@ const Plans = () => {
               />
             ))}
           </fieldset>
+          {cancelled && (
+            <p role="status" className="max-w-md text-center text-sm text-mm-muted">
+              Checkout was cancelled and nothing was charged. Pick a plan to try again.
+            </p>
+          )}
           <NextStep user={user} plan={plan} billing={billing} currentPlan={currentPlan} />
           <p className="text-center text-xs text-mm-faint">Prices in US dollars. Plan limits start when paid plans open.</p>
         </div>

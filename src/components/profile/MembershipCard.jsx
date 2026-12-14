@@ -4,7 +4,7 @@ import { Button } from "../ui";
 
 /**
  * The member's current plan with what it includes, and a way to see the
- * other plans. Real payments come with the Stripe phases.
+ * other plans. Paying for a plan happens through Stripe Checkout on the Plans page.
  */
 const MembershipCard = ({ planKey }) => {
   const plan = planFor(planKey);

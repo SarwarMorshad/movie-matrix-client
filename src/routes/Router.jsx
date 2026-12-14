@@ -17,6 +17,7 @@ import ErrorPage from "../pages/ErrorPage";
 import PrivateRoute from "./PrivateRoute";
 import Profile from "../pages/Profile";
 import Plans from "../pages/Plans";
+import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
 import Search from "../pages/Search";
 import Profiles from "../pages/Profiles";
@@ -119,6 +120,15 @@ const router = createBrowserRouter([
       {
         path: "/plans",
         element: <Plans />,
+      },
+      {
+        // Stripe sends members back here after paying
+        path: "/plans/success",
+        element: (
+          <PrivateRoute>
+            <PlanSuccess />
+          </PrivateRoute>
+        ),
       },
       {
         path: "/search",
