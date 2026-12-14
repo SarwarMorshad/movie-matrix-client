@@ -15,7 +15,7 @@ const FAQS = [
   },
   {
     q: "How do I pay?",
-    a: "Paid plans use a secure card checkout. It's being set up now; until it opens, every member is on Free and nothing is charged.",
+    a: "Paid plans use Stripe's secure checkout, so your card details never touch Movie Matrix. The site runs in Stripe's test mode: use the test card 4242 4242 4242 4242 and nothing real is charged.",
   },
 ];
 

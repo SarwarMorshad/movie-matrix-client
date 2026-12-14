@@ -151,7 +151,7 @@ export const search = (q, { type = "all", page = 1 } = {}, config) =>
 
 // ---------- Users ----------
 export const saveUser = (user) => data(api.post("/users", user));
-export const getMe = () => data(api.get("/users/me")); // includes role and plan
+export const getMe = () => data(api.get("/users/me")); // includes role, plan, limits and billing { interval, status, renewsAt, endsAt, canManage }
 export const updateMe = (changes) => data(api.patch("/users/me", changes)); // { name?, photoURL? }
 
 // ---------- Viewer profiles ("Who's watching?") ----------
@@ -168,6 +168,12 @@ export const getHistory = (limit = 20) => data(api.get("/history/me", { params: 
 export const recordView = (type, id) => data(api.post("/history", { type, id }));
 export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${type}/${id}`));
 export const clearHistory = () => data(api.delete("/history/me"));
+
+// ---------- Billing (Stripe Checkout, test mode) ----------
+export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }
+export const confirmCheckout = (sessionId) => data(api.get(`/billing/checkout/${sessionId}`)); // -> { plan, interval }
+export const openBillingPortal = () => data(api.post("/billing/portal")); // -> { url } of Stripe's Customer Portal
+export const syncBilling = () => data(api.post("/billing/sync")); // -> { plan, limits, billing }
 
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));

@@ -16,7 +16,7 @@ const MAX_NAME = 20;
  * <ProfileEditor profile={null} usedAvatars={[…]} onSaved={…} onDeleted={…} onCancel={…} />   // add
  * <ProfileEditor profile={p} verifiedPin="1234" … />                                          // edit
  */
-const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved, onDeleted, onCancel }) => {
+const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved, onDeleted, onCancel, kidsAllowed = true }) => {
   const isNew = !profile;
   const [name, setName] = useState(profile?.name ?? "");
   const [avatar, setAvatar] = useState(profile?.avatar ?? (AVATARS.find((a) => !usedAvatars.includes(a.id)) || AVATARS[0]).id);
@@ -134,12 +134,18 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
                 <input
                   type="checkbox"
                   checked={isKids}
+                  // Free plans can't add Kids profiles (an existing one can still be switched off)
+                  disabled={!kidsAllowed && !isKids}
                   onChange={(e) => setIsKids(e.target.checked)}
                   className="checkbox checkbox-sm mt-0.5 rounded-[4px] border-white/40 checked:border-mm-accent checked:bg-mm-accent checked:text-mm-on-accent"
                 />
                 <span>
                   Kids profile
-                  <span className="block text-xs text-mm-muted">Only shows movies and TV rated up to PG, with a simpler menu.</span>
+                  <span className="block text-xs text-mm-muted">
+                    {kidsAllowed || isKids
+                      ? "Only shows movies and TV rated up to PG, with a simpler menu."
+                      : "Kids profiles come with the Pro and Premium plans."}
+                  </span>
                 </span>
               </label>
             </fieldset>
