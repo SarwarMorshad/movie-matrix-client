@@ -9,7 +9,7 @@ const MESSAGES = {
   "auth/too-many-requests": "Too many attempts. Please wait a few minutes and try again.",
   "auth/network-request-failed": "Network problem. Check your connection and try again.",
   "auth/popup-blocked": "Your browser blocked the Google window. Allow pop-ups and try again.",
-  "auth/user-disabled": "This account has been disabled.",
+  "auth/user-disabled": "This account has been suspended. Contact us if you think this is a mistake.",
 };
 
 // Closing the Google window isn't an error worth showing

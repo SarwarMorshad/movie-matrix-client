@@ -21,6 +21,8 @@ import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
 import Search from "../pages/Search";
 import Profiles from "../pages/Profiles";
+import AdminUsers from "../pages/admin/AdminUsers";
+import AdminRoute from "./AdminRoute";
 
 const router = createBrowserRouter([
   {
@@ -133,6 +135,19 @@ const router = createBrowserRouter([
       {
         path: "/search",
         element: <Search />,
+      },
+      {
+        // Admin pages (admins only; the server checks the role again)
+        path: "/admin",
+        element: <Navigate to="/admin/users" replace />,
+      },
+      {
+        path: "/admin/users",
+        element: (
+          <AdminRoute>
+            <AdminUsers />
+          </AdminRoute>
+        ),
       },
       {
         // "Who's watching?" (signed-in users are sent here until they pick a profile)
