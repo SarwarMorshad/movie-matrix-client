@@ -14,7 +14,8 @@ const load = (uid) => {
 };
 
 /**
- * const { account, isAdmin, loading } = useAccount();
+ * const { account, isAdmin, isSuperAdmin, loading } = useAccount();
+ * isAdmin is true for admins and the super admin.
  */
 const useAccount = () => {
   const { user } = useContext(AuthContext);
@@ -31,7 +32,13 @@ const useAccount = () => {
   }, [uid]);
 
   const account = state.uid === uid ? state.account : null;
-  return { account, isAdmin: account?.role === "admin", loading: Boolean(uid) && state.uid !== uid };
+  const role = account?.role;
+  return {
+    account,
+    isAdmin: role === "admin" || role === "superadmin",
+    isSuperAdmin: role === "superadmin",
+    loading: Boolean(uid) && state.uid !== uid,
+  };
 };
 
 export default useAccount;

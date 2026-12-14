@@ -22,7 +22,7 @@ const UpdateMovie = () => {
       try {
         const found = await api.getMovie(id);
         let allowed = found.addedBy === user.email;
-        if (!allowed) allowed = (await api.getMe().catch(() => ({}))).role === "admin";
+        if (!allowed) allowed = ["admin", "superadmin"].includes((await api.getMe().catch(() => ({}))).role);
         if (!alive) return;
         setMovie(found);
         setState(allowed ? "ready" : "forbidden");

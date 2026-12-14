@@ -11,6 +11,7 @@ import { planFor } from "../../config/plans";
 import AdminLayout from "../../components/admin/AdminLayout";
 import { ConfirmDialog, Pagination, Spinner } from "../../components/ui";
 import useDebounced from "../../hooks/useDebounced";
+import useAccount from "../../hooks/useAccount";
 
 const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—");
 
@@ -46,11 +47,13 @@ const Avatar = ({ user }) => {
 
 /**
  * Admin → Users: every account with its plan, role, activity and status.
- * Admins can change roles and suspend (ban) or restore accounts; the server
- * enforces the rules (no changing yourself, always one admin).
+ * Admins suspend (ban) or restore members; the super admin also makes or
+ * removes admins and suspends admins. Nobody can change the super admin or
+ * themselves. The server enforces the same rules.
  */
 const AdminUsers = () => {
   const { user: me } = useContext(AuthContext);
+  const { isSuperAdmin } = useAccount();
   const [params, setParams] = useSearchParams();
   const [search, setSearch] = useState(params.get("search") || "");
   const typed = useDebounced(search.trim(), 300);
@@ -210,6 +213,9 @@ const AdminUsers = () => {
               <tbody>
                 {data.users.map((u) => {
                   const isMe = u.uid === me?.uid;
+                  const isSuper = u.role === "superadmin";
+                  const canChangeRole = isSuperAdmin && !isMe && !isSuper && !u.banned;
+                  const canSuspend = !isMe && !isSuper && (u.role === "user" || isSuperAdmin);
                   return (
                     <tr key={u.uid} className="border-b border-mm-border/60 last:border-0 hover:bg-white/[0.03]">
                       <td className="px-4 py-3">
@@ -235,19 +241,23 @@ const AdminUsers = () => {
                         <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${PLAN_STYLE[u.plan] || PLAN_STYLE.free}`}>{planFor(u.plan).name}</span>
                       </td>
                       <td className="px-4 py-3">
-                        <label>
-                          <span className="sr-only">Role for {u.name || u.email}</span>
-                          <select
-                            value={u.role}
-                            disabled={isMe || u.banned}
-                            title={isMe ? "You can't change your own role" : u.banned ? "Restore the account first" : undefined}
-                            onChange={(e) => setConfirm({ user: u, change: { role: e.target.value } })}
-                            className={`${selectClass} h-9 disabled:opacity-50`}
-                          >
-                            <option value="user">Member</option>
-                            <option value="admin">Admin</option>
-                          </select>
-                        </label>
+                        {isSuper ? (
+                          <span className="inline-flex h-9 items-center rounded-full bg-mm-accent px-3 text-xs font-bold text-mm-on-accent">Super admin</span>
+                        ) : (
+                          <label>
+                            <span className="sr-only">Role for {u.name || u.email}</span>
+                            <select
+                              value={u.role}
+                              disabled={!canChangeRole}
+                              title={!isSuperAdmin ? "Only the super admin can change roles" : isMe ? "You can't change your own role" : u.banned ? "Restore the account first" : undefined}
+                              onChange={(e) => setConfirm({ user: u, change: { role: e.target.value } })}
+                              className={`${selectClass} h-9 disabled:opacity-50`}
+                            >
+                              <option value="user">Member</option>
+                              <option value="admin">Admin</option>
+                            </select>
+                          </label>
+                        )}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-mm-muted">{formatDate(u.createdAt)}</td>
                       <td className="px-4 py-3 whitespace-nowrap text-mm-muted">{formatDate(u.lastSignIn)}</td>
@@ -266,7 +276,7 @@ const AdminUsers = () => {
                           >
                             {u.banned ? "Suspended" : "Active"}
                           </span>
-                          {!isMe && (
+                          {canSuspend && (
                             <button
                               type="button"
                               onClick={() => setConfirm({ user: u, change: { banned: !u.banned } })}
