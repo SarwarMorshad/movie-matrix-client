@@ -58,6 +58,7 @@ const MyListButton = ({ type, id, size = "lg", variant }) => {
       }
     } catch (error) {
       if (error.response?.status === 409) setInList(true);
+      else if (error.response?.data?.code === "PLAN_LIMIT") toast.error(error.response.data.message, { duration: 5000 });
       else toast.error("Couldn't update My List");
     } finally {
       setBusy(false);
