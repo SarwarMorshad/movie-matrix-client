@@ -25,6 +25,12 @@ api.interceptors.request.use(async (config) => {
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
+    // A suspended account: sign out and explain on the login page
+    if (error.response?.data?.code === "ACCOUNT_BANNED" && auth.currentUser) {
+      await signOut(auth);
+      window.location.assign("/login?suspended=1");
+      return Promise.reject(error);
+    }
     if (error.response?.data?.code === "TOKEN_INVALID" && auth.currentUser) {
       await signOut(auth);
       if (window.location.pathname !== "/login") window.location.assign("/login");
@@ -174,6 +180,11 @@ export const startCheckout = (plan, interval) => data(api.post("/billing/checkou
 export const confirmCheckout = (sessionId) => data(api.get(`/billing/checkout/${sessionId}`)); // -> { plan, interval }
 export const openBillingPortal = () => data(api.post("/billing/portal")); // -> { url } of Stripe's Customer Portal
 export const syncBilling = () => data(api.post("/billing/sync")); // -> { plan, limits, billing }
+
+// ---------- Admin (admins only) ----------
+// user row: { uid, email, name, photoURL, provider, emailVerified, createdAt, lastSignIn, role, plan, banned, bannedAt, banReason, moviesAdded, reviews, profiles }
+export const adminListUsers = (params) => data(api.get("/admin/users", { params })); // { search, role, plan, status, page } -> { users, total, page, totalPages, summary }
+export const adminUpdateUser = (uid, changes) => data(api.patch(`/admin/users/${uid}`, changes)); // { role?, banned?, reason? }
 
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));

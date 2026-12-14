@@ -25,6 +25,8 @@ const Login = () => {
   const params = new URLSearchParams(location.search);
   // The verification email's link brings people here with ?verified=1
   const verifiedFromLink = params.get("verified") === "1";
+  // Sent here after an admin suspended the account
+  const suspended = params.get("suspended") === "1";
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -75,6 +77,11 @@ const Login = () => {
       </Helmet>
 
       <AuthShell title="Sign In">
+        {suspended && (
+          <p role="alert" className="mb-5 rounded-[4px] bg-mm-danger/15 px-4 py-3 text-sm text-mm-danger-ink">
+            This account has been suspended, so you've been signed out.
+          </p>
+        )}
         {verifiedFromLink && (
           <p role="status" className="mb-5 rounded-[4px] bg-green-500/15 px-4 py-3 text-sm text-green-300">
             Your email is verified. Sign in to continue.

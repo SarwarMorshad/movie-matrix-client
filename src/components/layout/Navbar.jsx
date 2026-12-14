@@ -1,11 +1,12 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiUser } from "react-icons/fi";
+import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiShield, FiUser } from "react-icons/fi";
 import { AuthContext } from "../../context/AuthContext";
 import Logo from "./Logo";
 import NavSearch from "./NavSearch";
 import ProfileAvatar from "../profiles/ProfileAvatar";
 import useProfiles from "../../hooks/useProfiles";
+import useAccount from "../../hooks/useAccount";
 import { hasHero } from "../../utils/heroPages";
 
 // Netflix-style top bar: transparent over the home hero, solid once you scroll,
@@ -86,6 +87,7 @@ const ProfileMenu = ({ user, onLogout }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { profiles, current, isKids, selectProfile } = useProfiles();
+  const { isAdmin } = useAccount();
   useDismiss(open, setOpen, ref);
 
   // Without profiles (e.g. they couldn't load), fall back to the account photo or initial
@@ -173,6 +175,11 @@ const ProfileMenu = ({ user, onLogout }) => {
                 <Link role="menuitem" to="/add-movie" className={item}>
                   <FiPlus aria-hidden="true" className="text-mm-muted" /> Add a movie
                 </Link>
+                {isAdmin && (
+                  <Link role="menuitem" to="/admin" className={item}>
+                    <FiShield aria-hidden="true" className="text-mm-accent" /> Admin
+                  </Link>
+                )}
               </>
             )}
           </div>
