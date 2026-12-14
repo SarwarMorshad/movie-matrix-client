@@ -1,6 +1,6 @@
-// Membership plans: shown on the Plans page and the profile. Payments arrive
-// with the Stripe phases; until then every member is on "free" and the
-// limits below are not enforced yet.
+// Membership plans: shown on the Plans page and the profile. Paid plans are bought
+// through Stripe Checkout (test mode); the server charges its own prices, which must
+// match these. The limits below are enforced from Phase 19.
 
 export const PLAN_ORDER = ["free", "pro", "premium"];
 

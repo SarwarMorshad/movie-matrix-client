@@ -112,6 +112,10 @@ export const updateProfile = (id, changes) => data(api.patch(`/profiles/${id}`, 
 export const deleteProfile = (id, currentPin) => data(api.delete(`/profiles/${id}`, { data: { currentPin } }));
 export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // 403 WRONG_PIN, 429 PIN_LOCKED
 
+// ---------- Billing (Stripe Checkout, test mode) ----------
+export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }
+export const confirmCheckout = (sessionId) => data(api.get(`/billing/checkout/${sessionId}`)); // -> { plan, interval }
+
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));
 export const getUsersCount = () => data(api.get("/stats/users-count"));
