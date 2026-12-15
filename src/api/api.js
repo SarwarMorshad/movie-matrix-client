@@ -185,6 +185,16 @@ export const syncBilling = () => data(api.post("/billing/sync")); // -> { plan, 
 // user row: { uid, email, name, photoURL, provider, emailVerified, createdAt, lastSignIn, role, plan, banned, bannedAt, banReason, moviesAdded, reviews, profiles }
 export const adminListUsers = (params) => data(api.get("/admin/users", { params })); // { search, role, plan, status, page } -> { users, total, page, totalPages, summary }
 export const adminUpdateUser = (uid, changes) => data(api.patch(`/admin/users/${uid}`, changes)); // { role?, banned?, reason? }
+// -> { reviews, total, page, totalPages, summary: { total, hidden } }; delete with deleteReview(id)
+export const adminListReviews = (params) => data(api.get("/admin/reviews", { params })); // { search, status: visible | hidden, page }
+export const adminSetReviewHidden = (id, hidden) => data(api.patch(`/admin/reviews/${id}`, { hidden }));
+// -> { movies, total, page, totalPages, summary: { total, contributors } }; edit with updateMovie, delete with deleteMovie
+export const adminListMovies = (params) => data(api.get("/admin/movies", { params })); // { search, sort: newest | oldest | title | rating | reviews, page }
+export const adminGetHero = () => data(api.get("/admin/hero")); // -> { items: [card], updatedAt, updatedBy }
+export const adminSaveHero = (items) => data(api.put("/admin/hero", { items })); // [{ type: film | series, id }], up to 6; [] = trending
+
+// ---------- Home hero ----------
+export const getHeroPicks = () => data(api.get("/hero")); // -> { items: [card] }; [] = use trending
 
 // ---------- Stats ----------
 export const getMoviesCount = () => data(api.get("/stats/movies-count"));

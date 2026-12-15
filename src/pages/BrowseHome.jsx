@@ -55,10 +55,12 @@ const pickHero = (films = [], series = []) => {
 const BrowseHome = () => {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState({}); // row id -> items
+  const [heroPicks, setHeroPicks] = useState([]); // titles an admin chose; none = trending
   const { isKids } = useProfiles();
 
   useEffect(() => {
     // Each row loads on its own, so one failing request doesn't blank the page
+    api.getHeroPicks().then((r) => setHeroPicks(r.items || []), () => {});
     Promise.allSettled(ROWS.map((row) => row.load()))
       .then((results) => {
         const byRow = {};
@@ -72,7 +74,7 @@ const BrowseHome = () => {
 
   if (loading) return <Spinner fullPage label="Loading movies and TV shows" />;
 
-  const hero = pickHero(items["films-trending"], items["tv-trending"]);
+  const hero = heroPicks.length ? heroPicks : pickHero(items["films-trending"], items["tv-trending"]);
   const inHero = new Set(hero.map((h) => `${h.type}-${h.id}`));
 
   return (

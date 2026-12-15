@@ -22,6 +22,9 @@ import FilmDetails from "../pages/FilmDetails";
 import Search from "../pages/Search";
 import Profiles from "../pages/Profiles";
 import AdminUsers from "../pages/admin/AdminUsers";
+import AdminMovies from "../pages/admin/AdminMovies";
+import AdminReviews from "../pages/admin/AdminReviews";
+import AdminHero from "../pages/admin/AdminHero";
 import AdminRoute from "./AdminRoute";
 
 const router = createBrowserRouter([
@@ -146,6 +149,30 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminUsers />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "/admin/movies",
+        element: (
+          <AdminRoute>
+            <AdminMovies />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "/admin/reviews",
+        element: (
+          <AdminRoute>
+            <AdminReviews />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "/admin/hero",
+        element: (
+          <AdminRoute>
+            <AdminHero />
           </AdminRoute>
         ),
       },

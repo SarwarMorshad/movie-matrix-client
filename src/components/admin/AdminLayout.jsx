@@ -1,10 +1,12 @@
 import { NavLink } from "react-router";
-import { FiBarChart2, FiFilm, FiShield, FiUsers } from "react-icons/fi";
+import { FiBarChart2, FiFilm, FiImage, FiMessageSquare, FiShield, FiUsers } from "react-icons/fi";
 
 // Admin sections; the later ones arrive with their phases
 const SECTIONS = [
   { to: "/admin/users", label: "Users", icon: FiUsers },
-  { label: "Content & reviews", icon: FiFilm, soon: "Phase 21" },
+  { to: "/admin/movies", label: "Movies", icon: FiFilm },
+  { to: "/admin/reviews", label: "Reviews", icon: FiMessageSquare },
+  { to: "/admin/hero", label: "Home hero", icon: FiImage },
   { label: "Stats", icon: FiBarChart2, soon: "Phase 22" },
 ];
 
