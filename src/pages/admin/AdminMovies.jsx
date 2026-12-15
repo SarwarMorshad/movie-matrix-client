@@ -85,7 +85,7 @@ const AdminMovies = () => {
                     <Thumb src={m.posterUrl} />
                     <div className="min-w-0">
                       <p className="line-clamp-2 font-semibold text-mm-ink">{m.title}</p>
-                      <p className="truncate text-xs text-mm-muted">{[m.releaseYear, (m.genre || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ")}</p>
+                      <p className="truncate text-xs text-mm-muted">{[m.releaseYear, [].concat(m.genre || []).slice(0, 3).join(", ")].filter(Boolean).join(" · ")}</p>
                     </div>
                   </div>
                 </td>
