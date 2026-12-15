@@ -19,7 +19,8 @@ const KINDS = {
 /**
  * Full-width featured slider for the signed-in home page: this week's trending
  * films and series on their real TMDB backdrops, with "Play trailer", "More info" and My List.
- * Each item has `type` "film" or "series" (as the server sends them) and `rank` in its own trending list.
+ * Each item has `type` "film" or "series" (as the server sends them) and either `rank` in its own
+ * trending list or `featured: true` when an admin picked it.
  *
  * <HeroSlider items={[...films, ...series]} />
  */
@@ -92,7 +93,7 @@ const HeroSlider = ({ items: films }) => {
       >
         <div className="flex max-w-2xl flex-col gap-[18px]">
           <p className="font-display text-[13px] font-bold tracking-[0.14em] text-mm-accent uppercase">
-            #{film.rank ?? index + 1} trending {kind.noun} this week
+            {film.featured ? `Featured ${kind.noun}` : `#${film.rank ?? index + 1} trending ${kind.noun} this week`}
           </p>
           <h1 className="font-display text-4xl leading-[1.02] font-extrabold tracking-tight text-balance text-mm-ink md:text-6xl">
             {film.title}

@@ -12,37 +12,13 @@ import AdminLayout from "../../components/admin/AdminLayout";
 import { ConfirmDialog, Pagination, Spinner } from "../../components/ui";
 import useDebounced from "../../hooks/useDebounced";
 import useAccount from "../../hooks/useAccount";
-
-const formatDate = (iso) => (iso ? new Date(iso).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "—");
-
-const selectClass =
-  "h-10 rounded-[6px] border border-white/20 bg-mm-surface px-3 text-sm text-mm-ink focus:border-mm-ink focus:outline-none";
+import { Avatar, Stat } from "../../components/admin/AdminUi";
+import { formatDate, selectClass } from "../../components/admin/adminStyles";
 
 const PLAN_STYLE = {
   free: "bg-white/10 text-mm-muted",
   pro: "bg-mm-accent/20 text-mm-accent",
   premium: "bg-pink-500/20 text-pink-300",
-};
-
-const Stat = ({ label, value }) => (
-  <div className="rounded-card border border-mm-border bg-mm-surface px-5 py-4">
-    <p className="text-xs font-semibold tracking-wide text-mm-muted uppercase">{label}</p>
-    <p className="mt-1 font-display text-3xl font-extrabold text-mm-ink">{value ?? "—"}</p>
-  </div>
-);
-
-const Avatar = ({ user }) => {
-  const [failed, setFailed] = useState(false);
-  const initial = (user.name || user.email || "?").charAt(0).toUpperCase();
-  return (
-    <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mm-raised font-display font-bold text-mm-ink">
-      {user.photoURL && !failed ? (
-        <img src={user.photoURL} alt="" referrerPolicy="no-referrer" onError={() => setFailed(true)} className="size-full object-cover" />
-      ) : (
-        initial
-      )}
-    </span>
-  );
 };
 
 /**
@@ -220,7 +196,7 @@ const AdminUsers = () => {
                     <tr key={u.uid} className="border-b border-mm-border/60 last:border-0 hover:bg-white/[0.03]">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
-                          <Avatar user={u} />
+                          <Avatar name={u.name} email={u.email} photoURL={u.photoURL} />
                           <div className="min-w-0">
                             <p className="flex items-center gap-2 truncate font-semibold text-mm-ink">
                               {u.name || "No name"}
