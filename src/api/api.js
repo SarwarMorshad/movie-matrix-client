@@ -174,6 +174,8 @@ export const getHistory = (limit = 20) => data(api.get("/history/me", { params: 
 export const recordView = (type, id) => data(api.post("/history", { type, id }));
 export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${type}/${id}`));
 export const clearHistory = () => data(api.delete("/history/me"));
+// "Because you watched …" rows -> { rows: [{ because: { type, id, title }, items }] }
+export const getRecommendations = () => data(api.get("/recommendations/me"));
 
 // ---------- Billing (Stripe Checkout, test mode) ----------
 export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }

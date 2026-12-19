@@ -18,13 +18,17 @@ const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 
 // Every row on the home page, in order: movies and TV shows take turns,
 // with the members' own movies in between. `load` returns the row's items.
+// `because: n` is the place of the nth "Because you watched …" row (hidden until there is one).
 const ROWS = [
   { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skipHero: true },
   // The profile's own history; empty (so hidden) until it has opened a few titles
   { id: "recently-viewed", title: "Recently viewed", load: () => api.getHistory(20), renderItem: anyCard, getKey: anyKey },
+  { id: "because-1", because: 0, renderItem: anyCard },
   { id: "tv-trending", title: "Trending TV shows", load: () => api.getTvList("trending"), renderItem: seriesCard, skipHero: true, action: { label: "See all", to: "/tv" } },
   { id: "films-popular", title: "Popular movies", load: () => api.getFilmList("popular"), renderItem: filmCard, action: { label: "See all", to: "/movies" } },
+  { id: "because-2", because: 1, renderItem: anyCard },
   { id: "tv-popular", title: "Popular TV shows", load: () => api.getTvList("popular"), renderItem: seriesCard },
+  { id: "because-3", because: 2, renderItem: anyCard },
   { id: "members-top", title: "Top rated by our members", load: () => api.getTopRatedMovies(20), renderItem: memberCard, getKey: memberKey, action: SEE_MEMBERS },
   { id: "films-now", title: "Now in cinemas", load: () => api.getFilmList("now_playing"), renderItem: filmCard },
   { id: "tv-on-air", title: "New episodes this week", load: () => api.getTvList("on_the_air"), renderItem: seriesCard },
@@ -33,6 +37,7 @@ const ROWS = [
   { id: "films-top", title: "All-time top rated movies", load: () => api.getFilmList("top_rated"), renderItem: filmCard },
   { id: "members-new", title: "Just added by members", load: () => api.getRecentMovies(20), renderItem: memberCard, getKey: memberKey, action: SEE_MEMBERS },
 ];
+const LISTS = ROWS.filter((row) => row.load);
 
 // TMDB lists come as { results }, history as { items }, the members' lists as plain arrays
 const itemsOf = (value) => (Array.isArray(value) ? value : value?.results || value?.items || []);
@@ -56,16 +61,19 @@ const BrowseHome = () => {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState({}); // row id -> items
   const [heroPicks, setHeroPicks] = useState([]); // titles an admin chose; none = trending
+  const [because, setBecause] = useState([]); // "Because you watched …" rows
   const { isKids } = useProfiles();
 
   useEffect(() => {
     // Each row loads on its own, so one failing request doesn't blank the page
     api.getHeroPicks().then((r) => setHeroPicks(r.items || []), () => {});
-    Promise.allSettled(ROWS.map((row) => row.load()))
+    // These take longer to work out, so the page doesn't wait for them
+    api.getRecommendations().then((r) => setBecause(r.rows || []), () => {});
+    Promise.allSettled(LISTS.map((row) => row.load()))
       .then((results) => {
         const byRow = {};
         results.forEach((r, i) => {
-          if (r.status === "fulfilled") byRow[ROWS[i].id] = itemsOf(r.value);
+          if (r.status === "fulfilled") byRow[LISTS[i].id] = itemsOf(r.value);
         });
         setItems(byRow);
       })
@@ -76,6 +84,10 @@ const BrowseHome = () => {
 
   const hero = heroPicks.length ? heroPicks : pickHero(items["films-trending"], items["tv-trending"]);
   const inHero = new Set(hero.map((h) => `${h.type}-${h.id}`));
+  const itemsFor = (row) => {
+    if (row.because !== undefined) return because[row.because]?.items;
+    return row.skipHero ? (items[row.id] || []).filter((t) => !inHero.has(`${t.type}-${t.id}`)) : items[row.id];
+  };
 
   return (
     <>
@@ -93,8 +105,8 @@ const BrowseHome = () => {
           <MediaRow
             key={row.id}
             id={row.id}
-            title={row.title}
-            items={row.skipHero ? (items[row.id] || []).filter((t) => !inHero.has(`${t.type}-${t.id}`)) : items[row.id]}
+            title={row.title || `Because you watched ${because[row.because]?.because.title}`}
+            items={itemsFor(row)}
             renderItem={row.renderItem}
             getKey={row.getKey}
             action={isKids && row.action === SEE_MEMBERS ? undefined : row.action} // the full members' catalogue isn't for kids
