@@ -190,6 +190,7 @@ export const adminListReviews = (params) => data(api.get("/admin/reviews", { par
 export const adminSetReviewHidden = (id, hidden) => data(api.patch(`/admin/reviews/${id}`, { hidden }));
 // -> { movies, total, page, totalPages, summary: { total, contributors } }; edit with updateMovie, delete with deleteMovie
 export const adminListMovies = (params) => data(api.get("/admin/movies", { params })); // { search, sort: newest | oldest | title | rating | reviews, page }
+export const adminGetStats = (days) => data(api.get("/admin/stats", { params: { days } })); // 30 | 90 | 365 | all -> { days, unit, now, signups, saved, viewed }
 export const adminGetHero = () => data(api.get("/admin/hero")); // -> { items: [card], updatedAt, updatedBy }
 export const adminSaveHero = (items) => data(api.put("/admin/hero", { items })); // [{ type: film | series, id }], up to 6; [] = trending
 

@@ -25,6 +25,7 @@ import AdminUsers from "../pages/admin/AdminUsers";
 import AdminMovies from "../pages/admin/AdminMovies";
 import AdminReviews from "../pages/admin/AdminReviews";
 import AdminHero from "../pages/admin/AdminHero";
+import AdminStats from "../pages/admin/AdminStats";
 import AdminRoute from "./AdminRoute";
 
 const router = createBrowserRouter([
@@ -165,6 +166,14 @@ const router = createBrowserRouter([
         element: (
           <AdminRoute>
             <AdminReviews />
+          </AdminRoute>
+        ),
+      },
+      {
+        path: "/admin/stats",
+        element: (
+          <AdminRoute>
+            <AdminStats />
           </AdminRoute>
         ),
       },
