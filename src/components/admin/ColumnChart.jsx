@@ -16,7 +16,7 @@ const ColumnChart = ({ label, data, noun }) => {
   const [active, setActive] = useState(null); // index of the column being read
   const max = niceMax(Math.max(...data.map((d) => d.value)));
   const ticks = max === 1 ? [1, 0] : max % 2 ? [max, 0] : [max, max / 2, 0];
-  const every = Math.ceil(data.length / 6); // at most about 6 dates under the chart
+  const every = Math.ceil(data.length / 6); // at most about 6 dates under the chart, half that on phones
   const tip = data[active];
   const side = active < data.length * 0.15 ? "" : active > data.length * 0.85 ? "-translate-x-full" : "-translate-x-1/2";
 
@@ -70,7 +70,9 @@ const ColumnChart = ({ label, data, noun }) => {
         <div aria-hidden="true" className="mt-2 flex text-xs text-mm-muted">
           {data.map((d, i) => (
             <span key={d.key} className="flex min-w-0 flex-1 justify-center">
-              {(data.length - 1 - i) % every === 0 && <span className="whitespace-nowrap">{d.label}</span>}
+              {(data.length - 1 - i) % every === 0 && (
+                <span className={`whitespace-nowrap ${(data.length - 1 - i) % (every * 2) ? "hidden sm:inline" : ""}`}>{d.label}</span>
+              )}
             </span>
           ))}
         </div>
