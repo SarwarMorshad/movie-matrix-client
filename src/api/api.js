@@ -138,7 +138,7 @@ export const removeFilmFromList = (filmId) => data(api.delete(`/watchlist/me/fil
 
 // ---------- TV series (TMDB data via our server) ----------
 // Lists and searches return { results, page, totalPages, total }; each result is a series card
-export const getTvList = (list, page) => data(api.get(`/tv/lists/${list}`, { params: { page } })); // trending | popular | top_rated | airing_today | on_the_air
+export const getTvList = (list, page) => data(api.get(`/tv/lists/${list}`, { params: { page } })); // trending | trending_today | popular | top_rated | airing_today | on_the_air
 export const getTvGenres = () => data(api.get("/tv/genres")); // [{ id, name }]
 export const discoverTv = (params) => data(api.get("/tv/discover", { params })); // { genre, sort, page }
 export const searchTv = (q, page) => data(api.get("/tv/search", { params: { q, page } }));
@@ -146,7 +146,7 @@ export const getSeries = (id) => data(api.get(`/tv/${id}`));
 export const getSeason = (id, number) => data(api.get(`/tv/${id}/season/${number}`));
 
 // ---------- Films (movies from TMDB via our server) ----------
-export const getFilmList = (list, page) => data(api.get(`/films/lists/${list}`, { params: { page } })); // trending | popular | top_rated | now_playing | upcoming
+export const getFilmList = (list, page) => data(api.get(`/films/lists/${list}`, { params: { page } })); // trending | trending_today | popular | top_rated | now_playing | upcoming
 export const getFilm = (id) => data(api.get(`/films/${id}`));
 // An actor's photo, biography and titles; cards in knownFor / films / series also have `role`
 export const getPerson = (id) => data(api.get(`/people/${id}`));
@@ -184,6 +184,9 @@ export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${ty
 export const clearHistory = () => data(api.delete("/history/me"));
 // "Because you liked / watched …" rows -> { rows: [{ because: { type, id, title, reason: "liked" | "watched" }, items }] }
 export const getRecommendations = () => data(api.get("/recommendations/me"));
+// One random title to suit the profile -> { item: card | null, because: { type, id, title, reason } | null }
+// skip: ["film-550", "series-1396"], titles it was just shown
+export const getSurprise = (skip = []) => data(api.get("/surprise/me", { params: { skip: skip.join(",") || undefined } }));
 
 // ---------- Watched episodes, for the profile in use ----------
 export const getWatchedEpisodes = (seriesId) => data(api.get(`/episodes/me/${seriesId}`)); // -> { watched: { season: [episode] } }

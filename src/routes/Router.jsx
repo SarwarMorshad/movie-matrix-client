@@ -21,6 +21,7 @@ import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
 import Person from "../pages/Person";
 import Search from "../pages/Search";
+import Surprise from "../pages/Surprise";
 import Profiles from "../pages/Profiles";
 import AdminUsers from "../pages/admin/AdminUsers";
 import AdminMovies from "../pages/admin/AdminMovies";
@@ -149,6 +150,14 @@ const router = createBrowserRouter([
             <PlanSuccess />
           </PrivateRoute>
         ),
+      },
+      {
+        path: "/surprise",
+        element: (
+          <PrivateRoute>
+            <Surprise />
+          </PrivateRoute>
+        ), // one random title to suit the profile
       },
       {
         path: "/search",

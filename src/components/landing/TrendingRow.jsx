@@ -26,7 +26,7 @@ const TrendingRow = ({ movies, title = "Trending Now" }) => {
             <li key={movie._id} className="flex shrink-0 snap-start items-end">
               <span
                 aria-hidden="true"
-                className="-mr-5 font-display text-[110px] leading-[0.8] font-extrabold text-mm-bg [-webkit-text-stroke:3px_var(--color-mm-muted)] md:text-[140px]"
+                className="-mr-5 font-display text-[110px] leading-[0.8] font-extrabold text-mm-bg [paint-order:stroke_fill] [-webkit-text-stroke:5px_var(--color-mm-muted)] md:text-[140px]"
               >
                 {i + 1}
               </span>

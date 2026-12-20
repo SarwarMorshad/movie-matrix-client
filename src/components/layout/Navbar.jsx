@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiShield, FiUser } from "react-icons/fi";
+import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiShield, FiShuffle, FiUser } from "react-icons/fi";
 import { AuthContext } from "../../context/AuthContext";
 import Logo from "./Logo";
 import NavSearch from "./NavSearch";
@@ -18,6 +18,7 @@ const NAV_LINKS = [
   { to: "/movies", label: "Movies" },
   { to: "/my-watchlist", label: "My List", auth: true },
   { to: "/my-collection", label: "My Collection", auth: true, notForKids: true },
+  { to: "/surprise", label: "Surprise me", auth: true, icon: <FiShuffle aria-hidden="true" className="mr-1.5 inline align-[-2px]" /> },
 ];
 
 // Closes a popup on outside click, when Tab leaves it, or on Escape (back to the button that opened it)
@@ -73,6 +74,7 @@ const BrowseMenu = ({ links }) => {
                 `block py-3 text-center text-sm hover:bg-white/5 ${isActive ? "font-bold text-mm-ink" : "text-mm-muted"}`
               }
             >
+              {l.icon}
               {l.label}
             </NavLink>
           ))}
@@ -250,6 +252,7 @@ const Navbar = () => {
                       `text-sm transition-colors ${isActive ? "font-bold text-mm-ink" : "text-mm-ink/75 hover:text-mm-muted"}`
                     }
                   >
+                    {l.icon}
                     {l.label}
                   </NavLink>
                 </li>
