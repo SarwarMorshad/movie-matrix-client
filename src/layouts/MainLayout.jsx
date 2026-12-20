@@ -1,4 +1,4 @@
-import { Fragment, useContext } from "react";
+import { Fragment, useContext, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -12,8 +12,13 @@ import { NOT_FOR_KIDS } from "../config/kids";
 const MainLayout = () => {
   const location = useLocation();
   const { pathname } = location;
-  const { user } = useContext(AuthContext);
+  const { user, loading } = useContext(AuthContext);
   const { profiles, current, isKids, failed } = useProfiles();
+  const [signInChecked, setSignInChecked] = useState(!loading); // stays true after the first answer
+  if (!signInChecked && !loading) setSignInChecked(true);
+
+  // Until we know who this is, show no page: it could be a Kids profile opening a film that isn't for kids
+  if (!signInChecked && !isFullScreenPage(pathname)) return <Spinner fullPage />;
 
   // Signed in but no profile picked yet: ask "Who's watching?" first, then come back here.
   // (If the profiles can't be loaded at all, the app carries on without them.)
