@@ -7,6 +7,9 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   GoogleAuthProvider,
+  EmailAuthProvider,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   onAuthStateChanged,
   signOut,
   updateProfile,
@@ -86,6 +89,15 @@ const AuthProvider = ({ children }) => {
 
   const resetPassword = (email) => sendPasswordResetEmail(auth, email);
 
+  // Ask the signed-in person to prove it's them again: with `password`, or with Google when
+  // there's none. The fresh token tells the server they just did (see requireRecentSignIn).
+  const confirmIdentity = async (password) => {
+    const current = auth.currentUser;
+    if (password) await reauthenticateWithCredential(current, EmailAuthProvider.credential(current.email, password));
+    else await reauthenticateWithPopup(current, googleProvider);
+    await current.getIdToken(true);
+  };
+
   // Email the signed-in (pending) user a verification link that returns to the login page
   const sendVerificationEmail = () =>
     sendEmailVerification(auth.currentUser, { url: `${window.location.origin}/login?verified=1` });
@@ -124,6 +136,7 @@ const AuthProvider = ({ children }) => {
     signInWithGoogle,
     updateUserProfile,
     resetPassword,
+    confirmIdentity,
     sendVerificationEmail,
     refreshVerification,
     logOut,

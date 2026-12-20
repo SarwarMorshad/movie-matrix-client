@@ -167,6 +167,8 @@ export const createProfile = (profile) => data(api.post("/profiles", profile)); 
 export const updateProfile = (id, changes) => data(api.patch(`/profiles/${id}`, changes)); // { name?, avatar?, pin?, removePin?, currentPin? }
 export const deleteProfile = (id, currentPin) => data(api.delete(`/profiles/${id}`, { data: { currentPin } }));
 export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // -> { unlocked, token? }; 403 WRONG_PIN, 429 PIN_LOCKED
+// Forgotten PIN, right after confirmIdentity(): set a new PIN, or remove the lock with none. 403 RECENT_SIGN_IN_REQUIRED
+export const resetProfilePin = (id, pin) => data(api.post(`/profiles/${id}/reset-pin`, { pin })); // -> { ...profile, token? }
 
 // ---------- Viewing history ("Recently viewed"), for the profile in use ----------
 // item: { type: "film" | "series" | "movie", viewedAt, ...card }

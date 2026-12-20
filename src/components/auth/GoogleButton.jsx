@@ -1,13 +1,15 @@
 import { FcGoogle } from "react-icons/fc";
 
-// "Continue with Google" button with the "or" divider above it
-const GoogleButton = ({ onClick, disabled }) => (
+// "Continue with Google" button, with an "or" divider above it unless it's the only choice
+const GoogleButton = ({ onClick, disabled, divider = true }) => (
   <>
-    <div className="my-5 flex items-center gap-3 text-sm text-mm-muted" aria-hidden="true">
-      <span className="h-px flex-1 bg-white/20" />
-      OR
-      <span className="h-px flex-1 bg-white/20" />
-    </div>
+    {divider && (
+      <div className="my-5 flex items-center gap-3 text-sm text-mm-muted" aria-hidden="true">
+        <span className="h-px flex-1 bg-white/20" />
+        OR
+        <span className="h-px flex-1 bg-white/20" />
+      </div>
+    )}
     <button
       type="button"
       onClick={onClick}
