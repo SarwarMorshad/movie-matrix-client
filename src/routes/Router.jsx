@@ -27,6 +27,7 @@ import AdminReviews from "../pages/admin/AdminReviews";
 import AdminHero from "../pages/admin/AdminHero";
 import AdminStats from "../pages/admin/AdminStats";
 import AdminRoute from "./AdminRoute";
+import GuestRoute from "./GuestRoute";
 
 const router = createBrowserRouter([
   {
@@ -40,11 +41,19 @@ const router = createBrowserRouter([
       },
       {
         path: "/login",
-        element: <Login />,
+        element: (
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        ),
       },
       {
         path: "/register",
-        element: <Register />,
+        element: (
+          <GuestRoute>
+            <Register />
+          </GuestRoute>
+        ),
       },
       {
         path: "/forgot-password",
