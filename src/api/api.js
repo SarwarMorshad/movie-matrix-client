@@ -205,6 +205,10 @@ export const getReminders = () => data(api.get("/reminders/me")); // -> { items 
 export const addReminder = (type, id) => data(api.post("/reminders", { type, id })); // type: film | series -> { ...card, releaseDate }
 export const removeReminder = (type, id) => data(api.delete(`/reminders/me/${type}/${id}`));
 
+// ---------- Notifications (the bell), per profile ----------
+export const getNotifications = () => data(api.get("/notifications/me")); // -> { items, unseen }
+export const markNotificationsSeen = (ids) => data(api.post("/notifications/me/seen", { ids }));
+
 // ---------- Billing (Stripe Checkout, test mode) ----------
 export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }
 export const confirmCheckout = (sessionId) => data(api.get(`/billing/checkout/${sessionId}`)); // -> { plan, interval }

@@ -88,7 +88,7 @@ const NavSearch = () => {
         type="button"
         onClick={() => setOpen(true)}
         aria-label="Search"
-        className="flex size-10 items-center justify-center text-xl text-mm-ink hover:text-mm-accent"
+        className="flex size-10 items-center justify-center text-xl text-mm-ink hover:text-mm-accent max-[359px]:w-8"
       >
         <FiSearch aria-hidden="true" />
       </button>
