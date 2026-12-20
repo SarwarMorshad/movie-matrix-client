@@ -177,8 +177,13 @@ export const getHistory = (limit = 20) => data(api.get("/history/me", { params: 
 export const recordView = (type, id) => data(api.post("/history", { type, id }));
 export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${type}/${id}`));
 export const clearHistory = () => data(api.delete("/history/me"));
-// "Because you watched …" rows -> { rows: [{ because: { type, id, title }, items }] }
+// "Because you liked / watched …" rows -> { rows: [{ because: { type, id, title, reason: "liked" | "watched" }, items }] }
 export const getRecommendations = () => data(api.get("/recommendations/me"));
+
+// ---------- Like / dislike, for the profile in use ----------
+// type: film | series | movie; value: "like" | "dislike" | null (no answer)
+export const getLike = (type, id) => data(api.get(`/likes/me/${type}/${id}`)); // -> { value }
+export const setLike = (type, id, value) => data(api.put("/likes", { type, id, value })); // -> { value }
 
 // ---------- Billing (Stripe Checkout, test mode) ----------
 export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }

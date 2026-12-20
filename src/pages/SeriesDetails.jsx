@@ -9,6 +9,7 @@ import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import SeriesCard from "../components/tv/SeriesCard";
 import SeasonEpisodes from "../components/tv/SeasonEpisodes";
 import CastRow from "../components/tv/CastRow";
+import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
 import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
@@ -129,6 +130,7 @@ const SeriesDetails = () => {
               </Button>
             )}
             <MyListButton type="series" id={series.id} />
+            <LikeButtons type="series" id={series.id} />
           </div>
         </div>
       </section>

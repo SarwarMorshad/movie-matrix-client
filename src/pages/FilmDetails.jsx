@@ -8,6 +8,7 @@ import KidsBlocked from "../components/kids/KidsBlocked";
 import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import FilmCard from "../components/film/FilmCard";
 import CastRow from "../components/tv/CastRow";
+import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
 import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
@@ -116,6 +117,7 @@ const FilmDetails = () => {
               </Button>
             )}
             <MyListButton type="film" id={film.id} />
+            <LikeButtons type="film" id={film.id} />
           </div>
         </div>
       </section>

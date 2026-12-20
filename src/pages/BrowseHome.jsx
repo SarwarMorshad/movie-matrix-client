@@ -18,7 +18,7 @@ const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 
 // Every row on the home page, in order: movies and TV shows take turns,
 // with the members' own movies in between. `load` returns the row's items.
-// `because: n` is the place of the nth "Because you watched …" row (hidden until there is one).
+// `because: n` is the place of the nth "Because you liked / watched …" row (hidden until there is one).
 const ROWS = [
   { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skipHero: true },
   // The profile's own history; empty (so hidden) until it has opened a few titles
@@ -37,6 +37,7 @@ const ROWS = [
   { id: "films-top", title: "All-time top rated movies", load: () => api.getFilmList("top_rated"), renderItem: filmCard },
   { id: "members-new", title: "Just added by members", load: () => api.getRecentMovies(20), renderItem: memberCard, getKey: memberKey, action: SEE_MEMBERS },
 ];
+const becauseTitle = (seed) => (seed ? `Because you ${seed.reason === "liked" ? "liked" : "watched"} ${seed.title}` : "");
 const LISTS = ROWS.filter((row) => row.load);
 
 // TMDB lists come as { results }, history as { items }, the members' lists as plain arrays
@@ -61,7 +62,7 @@ const BrowseHome = () => {
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState({}); // row id -> items
   const [heroPicks, setHeroPicks] = useState([]); // titles an admin chose; none = trending
-  const [because, setBecause] = useState([]); // "Because you watched …" rows
+  const [because, setBecause] = useState([]); // "Because you liked / watched …" rows
   const { isKids } = useProfiles();
 
   useEffect(() => {
@@ -105,7 +106,7 @@ const BrowseHome = () => {
           <MediaRow
             key={row.id}
             id={row.id}
-            title={row.title || `Because you watched ${because[row.because]?.because.title}`}
+            title={row.title || becauseTitle(because[row.because]?.because)}
             items={itemsFor(row)}
             renderItem={row.renderItem}
             getKey={row.getKey}

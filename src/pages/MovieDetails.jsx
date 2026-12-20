@@ -8,6 +8,7 @@ import useRecordView from "../hooks/useRecordView";
 import { AuthContext } from "../context/AuthContext";
 import { Button, ConfirmDialog, PosterCard, SectionHeader, Spinner } from "../components/ui";
 import Reviews from "../components/reviews/Reviews";
+import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
 import { formatRating, formatRuntime } from "../utils/format";
 import useProfiles from "../hooks/useProfiles";
@@ -167,6 +168,7 @@ const MovieDetails = () => {
 
             <div className="flex flex-wrap gap-3 pt-1">
               <MyListButton type="movie" id={movie._id} />
+              <LikeButtons type="movie" id={movie._id} />
               {isOwner && (
                 <>
                   <Button size="lg" variant="secondary" to={`/update-movie/${movie._id}`} icon={<FiEdit2 />}>
