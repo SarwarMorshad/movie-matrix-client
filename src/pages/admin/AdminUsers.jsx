@@ -172,7 +172,7 @@ const AdminUsers = () => {
 
       {data && (
         <>
-          <div role="region" aria-label="Table, scrolls sideways" tabIndex={0} className="overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
+          <div role="region" aria-label="Table, scrolls sideways" tabIndex={0} className="relative overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
             <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="border-b border-mm-border text-xs tracking-wide text-mm-muted uppercase">

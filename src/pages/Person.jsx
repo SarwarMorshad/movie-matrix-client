@@ -129,7 +129,7 @@ const PersonPage = ({ id }) => {
             <h2 id="biography" className="mb-2 font-display text-lg font-bold text-mm-ink">
               Biography
             </h2>
-            <p className={`text-base leading-relaxed whitespace-pre-line text-mm-ink/85 ${longBio && !bioOpen ? "line-clamp-6" : ""}`}>
+            <p className={`text-base leading-relaxed text-mm-ink/85 ${longBio && !bioOpen ? "line-clamp-6" : "whitespace-pre-line"}`}>
               {biography || `We don't have a biography for ${name} yet.`}
             </p>
             {longBio && (

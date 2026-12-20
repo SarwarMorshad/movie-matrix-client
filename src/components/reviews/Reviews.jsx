@@ -71,6 +71,7 @@ const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }
     ? reviews.find((r) => r.mine ?? (r.userEmail && r.userEmail.toLowerCase() === user.email?.toLowerCase()))
     : null;
   const others = reviews.filter((r) => r !== mine);
+  const counted = reviews.filter((r) => !r.hidden).length; // only the author still sees a hidden one
 
   const save = async (values) => {
     setBusy(true);
@@ -82,8 +83,8 @@ const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }
         await api.addReview({ ...target, ...values });
         toast.success("Thanks for your review!");
       }
+      await onChanged(); // first, so the old text doesn't show for a moment
       setEditing(false);
-      await onChanged();
     } catch (error) {
       toast.error(error.response?.data?.message || "Couldn't save your review");
     } finally {
@@ -115,10 +116,10 @@ const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }
           </h2>
         </div>
         <p className="text-sm text-mm-muted">
-          {reviews.length ? (
+          {counted ? (
             <>
               <span className="font-display text-2xl font-extrabold text-mm-ink">★ {communityRating}</span> / 10 from{" "}
-              {reviews.length} review{reviews.length > 1 ? "s" : ""}
+              {counted} review{counted > 1 ? "s" : ""}
             </>
           ) : (
             "No reviews yet"
@@ -168,6 +169,7 @@ const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }
                     {formatDate(r.createdAt)}
                     {r.updatedAt && " · edited"}
                   </p>
+                  {r.hidden && <p className="text-sm text-mm-muted">An admin has hidden this review. Only you can see it, and it doesn't count toward the score.</p>}
                   {r.comment && <p className="text-[15px] leading-relaxed whitespace-pre-line text-mm-ink/90">{r.comment}</p>}
                   {isMine && (
                     <div className="mt-1 flex gap-2">

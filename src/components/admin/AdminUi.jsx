@@ -48,7 +48,7 @@ export const SearchBox = ({ value, onChange, label, placeholder }) => (
 
 // Table frame with a header row: <AdminTable columns={["Title", …]} minWidth="min-w-[860px]">rows</AdminTable>
 export const AdminTable = ({ columns, minWidth = "min-w-[860px]", children }) => (
-  <div role="region" aria-label="Table, scrolls sideways" tabIndex={0} className="overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
+  <div role="region" aria-label="Table, scrolls sideways" tabIndex={0} className="relative overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
     <table className={`w-full ${minWidth} text-left text-sm`}>
       <thead>
         <tr className="border-b border-mm-border text-xs tracking-wide text-mm-muted uppercase">
