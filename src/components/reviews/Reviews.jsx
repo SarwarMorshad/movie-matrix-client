@@ -52,17 +52,24 @@ const ReviewForm = ({ initial, busy, onSubmit, onCancel }) => {
 };
 
 /**
- * Reviews & Ratings for a movie: community score, your own review
+ * Reviews & Ratings for any title: community score, your own review
  * (write / edit / delete) and everyone else's.
+ *   target  what a new review is for: { movieId } or { type: "film" | "series", tmdbId }
+ *   noun    "movie" or "series", for the log-in prompt
+ *
+ * <Reviews target={{ movieId: movie._id }} reviews={movie.reviews} communityRating={8.5} onChanged={reload} />
  */
-const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
+const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }) => {
   const { user } = useContext(AuthContext);
   const location = useLocation();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const mine = user ? reviews.find((r) => r.userEmail?.toLowerCase() === user.email?.toLowerCase()) : null;
+  // Films and series come with `mine`; members' movies with the reviewer's email
+  const mine = user
+    ? reviews.find((r) => r.mine ?? (r.userEmail && r.userEmail.toLowerCase() === user.email?.toLowerCase()))
+    : null;
   const others = reviews.filter((r) => r !== mine);
 
   const save = async (values) => {
@@ -72,7 +79,7 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
         await api.updateReview(mine._id, values);
         toast.success("Review updated");
       } else {
-        await api.addReview({ movieId, ...values, userName: user.displayName, userPhoto: user.photoURL });
+        await api.addReview({ ...target, ...values });
         toast.success("Thanks for your review!");
       }
       setEditing(false);
@@ -122,7 +129,7 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
       {/* Your review: form, your posted review, or a prompt to log in */}
       {!user ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-mm-field p-5">
-          <p className="text-mm-muted">Log in to rate this movie and share your review.</p>
+          <p className="text-mm-muted">Log in to rate this {noun} and share your review.</p>
           <Button variant="outline" to="/login" state={{ from: location }}>
             Log in
           </Button>
@@ -192,4 +199,4 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
   );
 };
 
-export default MovieReviews;
+export default Reviews;

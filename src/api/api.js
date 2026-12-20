@@ -121,7 +121,8 @@ export const deleteMovie = (id) => data(api.delete(`/movies/${id}`));
 // ---------- Reviews ----------
 export const getMovieReviews = (movieId) => data(api.get(`/reviews/${movieId}`));
 export const getMyReviews = () => data(api.get("/my-reviews"));
-export const addReview = (review) => data(api.post("/reviews", review));
+export const getTitleReviews = (type, id) => data(api.get(`/reviews/${type}/${id}`)); // type: film | series -> { reviews, communityRating }
+export const addReview = (review) => data(api.post("/reviews", review)); // { movieId } or { type, tmdbId }, plus { rating, comment }
 export const updateReview = (id, review) => data(api.put(`/reviews/${id}`, review));
 export const deleteReview = (id) => data(api.delete(`/reviews/${id}`));
 

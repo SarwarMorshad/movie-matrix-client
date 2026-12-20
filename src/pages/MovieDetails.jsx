@@ -7,7 +7,7 @@ import * as api from "../api/api";
 import useRecordView from "../hooks/useRecordView";
 import { AuthContext } from "../context/AuthContext";
 import { Button, ConfirmDialog, PosterCard, SectionHeader, Spinner } from "../components/ui";
-import MovieReviews from "../components/movie/MovieReviews";
+import Reviews from "../components/reviews/Reviews";
 import MyListButton from "../components/common/MyListButton";
 import { formatRating, formatRuntime } from "../utils/format";
 import useProfiles from "../hooks/useProfiles";
@@ -200,12 +200,15 @@ const MovieDetails = () => {
           </dl>
         </div>
 
-        <MovieReviews
-          movieId={movie._id}
-          reviews={movie.reviews || []}
-          communityRating={movie.communityRating ?? movie.averageRating}
-          onChanged={loadMovie}
-        />
+        {/* Not in Kids profiles: reviews appear before anyone has checked them */}
+        {!isKids && (
+          <Reviews
+            target={{ movieId: movie._id }}
+            reviews={movie.reviews || []}
+            communityRating={movie.communityRating ?? movie.averageRating}
+            onChanged={loadMovie}
+          />
+        )}
 
         {similar.length > 0 && (
           <section aria-labelledby="similar">

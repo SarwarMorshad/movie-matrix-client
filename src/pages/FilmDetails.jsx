@@ -9,6 +9,7 @@ import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import FilmCard from "../components/film/FilmCard";
 import CastRow from "../components/tv/CastRow";
 import MyListButton from "../components/common/MyListButton";
+import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
 
 const Fact = ({ label, children }) =>
@@ -138,6 +139,10 @@ const FilmDetails = () => {
               <Fact label="TMDB votes">{film.voteCount ? film.voteCount.toLocaleString("en-US") : null}</Fact>
             </dl>
           </aside>
+        </div>
+
+        <div className="w-full max-w-4xl">
+          <TitleReviews type="film" id={film.id} />
         </div>
       </div>
 

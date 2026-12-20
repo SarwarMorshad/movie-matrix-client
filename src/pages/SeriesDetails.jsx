@@ -10,6 +10,7 @@ import SeriesCard from "../components/tv/SeriesCard";
 import SeasonEpisodes from "../components/tv/SeasonEpisodes";
 import CastRow from "../components/tv/CastRow";
 import MyListButton from "../components/common/MyListButton";
+import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
 
 const Fact = ({ label, children }) =>
@@ -158,6 +159,10 @@ const SeriesDetails = () => {
         </div>
 
         <CastRow cast={series.cast} />
+
+        <div className="w-full max-w-4xl">
+          <TitleReviews type="series" id={series.id} />
+        </div>
       </div>
 
       <div className="pb-20">

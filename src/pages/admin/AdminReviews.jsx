@@ -10,9 +10,16 @@ import { formatDate, rowClass, selectClass } from "../../components/admin/adminS
 import { ConfirmDialog, Pagination, Spinner } from "../../components/ui";
 import useAdminList from "../../hooks/useAdminList";
 
+// Where each kind of title lives, and its label in the table
+const KINDS = {
+  movie: { label: "Member's movie", page: (id) => `/movies/${id}` },
+  film: { label: "Movie", page: (id) => `/film/${id}` },
+  series: { label: "TV show", page: (id) => `/tv/${id}` },
+};
+
 /**
  * Admin → Reviews: every member review, newest first. Reviews show on the site as
- * soon as they're written; admins can hide one (kept, but off the movie page and
+ * soon as they're written; admins can hide one (kept, but off the title's page and
  * out of its rating) or delete it.
  */
 const AdminReviews = () => {
@@ -60,7 +67,7 @@ const AdminReviews = () => {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <SearchBox value={search} onChange={setSearch} label="Search reviews" placeholder="Search text, member or movie" />
+        <SearchBox value={search} onChange={setSearch} label="Search reviews" placeholder="Search text, member or title" />
         <label>
           <span className="sr-only">Status</span>
           <select value={params.get("status") || ""} onChange={(e) => setParam("status", e.target.value)} className={selectClass}>
@@ -80,7 +87,7 @@ const AdminReviews = () => {
 
       {data && (
         <>
-          <AdminTable columns={["Member", "Movie", "Rating", "Review", "Written", "Status", ""]} minWidth="min-w-[980px]">
+          <AdminTable columns={["Member", "Title", "Rating", "Review", "Written", "Status", ""]} minWidth="min-w-[980px]">
             {data.reviews.map((r) => (
               <tr key={r._id} className={`${rowClass} ${r.hidden ? "opacity-70" : ""}`}>
                 <td className="px-4 py-3">
@@ -93,10 +100,13 @@ const AdminReviews = () => {
                   </div>
                 </td>
                 <td className="px-4 py-3">
-                  {r.movieTitle ? (
-                    <Link to={`/movies/${r.movieId}`} className="flex items-center gap-3 font-semibold text-mm-ink hover:underline">
-                      <Thumb src={r.moviePoster} className="h-12 w-8" />
-                      <span className="line-clamp-2">{r.movieTitle}</span>
+                  {r.title ? (
+                    <Link to={KINDS[r.type].page(r.titleId)} className="flex items-center gap-3 font-semibold text-mm-ink hover:underline">
+                      <Thumb src={r.posterUrl} className="h-12 w-8" />
+                      <span>
+                        <span className="line-clamp-2">{r.title}</span>
+                        <span className="text-xs font-normal text-mm-muted">{KINDS[r.type].label}</span>
+                      </span>
                     </Link>
                   ) : (
                     <span className="text-mm-faint italic">Movie deleted</span>
