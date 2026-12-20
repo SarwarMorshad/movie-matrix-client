@@ -140,7 +140,7 @@ export const removeFilmFromList = (filmId) => data(api.delete(`/watchlist/me/fil
 // Lists and searches return { results, page, totalPages, total }; each result is a series card
 export const getTvList = (list, page) => data(api.get(`/tv/lists/${list}`, { params: { page } })); // trending | trending_today | popular | top_rated | airing_today | on_the_air
 export const getTvGenres = () => data(api.get("/tv/genres")); // [{ id, name }]
-export const discoverTv = (params) => data(api.get("/tv/discover", { params })); // { genre, sort, page }
+export const discoverTv = (params) => data(api.get("/tv/discover", { params })); // { genre, sort, page, year, minRating, length, language }
 export const searchTv = (q, page) => data(api.get("/tv/search", { params: { q, page } }));
 export const getSeries = (id) => data(api.get(`/tv/${id}`));
 export const getSeason = (id, number) => data(api.get(`/tv/${id}/season/${number}`));
@@ -154,7 +154,7 @@ export const getPerson = (id) => data(api.get(`/people/${id}`));
 // -> { country, countries: [code], link, stream, free, ads, rent, buy } with services as { id, name, logoUrl }
 export const getWatchOptions = (type, id, country) => data(api.get(`/watch/${type}/${id}`, { params: { country } }));
 export const getFilmGenres = () => data(api.get("/films/genres")); // [{ id, name }]
-export const discoverFilms = (params) => data(api.get("/films/discover", { params })); // { genre, sort, page }
+export const discoverFilms = (params) => data(api.get("/films/discover", { params })); // { genre, sort, page, year, minRating, length, language }
 
 // ---------- Search (films + series from TMDB, and members' movies) ----------
 // -> { query, results, members, page, totalPages, total }

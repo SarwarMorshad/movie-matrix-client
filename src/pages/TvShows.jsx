@@ -1,4 +1,5 @@
 import * as api from "../api/api";
+import { TV_FILTERS } from "../config/filters";
 import CatalogPage from "../components/browse/CatalogPage";
 import SeriesCard from "../components/tv/SeriesCard";
 
@@ -16,6 +17,7 @@ const TV_CONFIG = {
   ],
   getList: (list) => api.getTvList(list),
   getGenres: api.getTvGenres,
+  filters: TV_FILTERS,
   discover: api.discoverTv,
   renderCard: (series) => <SeriesCard series={series} />,
   linkTo: (series) => `/tv/${series.id}`,

@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { FiAlertCircle, FiCheck } from "react-icons/fi";
 import * as api from "../api/api";
 import { planFor } from "../config/plans";
+import { forgetAccount } from "../hooks/useAccount";
 import { Button, Spinner } from "../components/ui";
 
 /**
@@ -21,7 +22,10 @@ const PlanSuccess = () => {
     let alive = true;
     api
       .confirmCheckout(sessionId)
-      .then((res) => alive && setState({ status: "done", ...res }))
+      .then((res) => {
+        forgetAccount(); // the new plan's features work right away
+        if (alive) setState({ status: "done", ...res });
+      })
       .catch((error) => alive && setState({ status: "error", code: error.response?.data?.code, message: error.response?.data?.message }));
     return () => {
       alive = false;
