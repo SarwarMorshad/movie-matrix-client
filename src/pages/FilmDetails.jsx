@@ -10,6 +10,7 @@ import FilmCard from "../components/film/FilmCard";
 import CastRow from "../components/tv/CastRow";
 import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
+import WhereToWatch from "../components/common/WhereToWatch";
 import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
 
@@ -123,6 +124,8 @@ const FilmDetails = () => {
       </section>
 
       <div className="flex flex-col gap-14 px-4 pb-20 sm:px-8 lg:px-14">
+        <WhereToWatch type="film" id={film.id} />
+
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1">
             <CastRow cast={film.cast} />
