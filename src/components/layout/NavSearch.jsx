@@ -27,7 +27,7 @@ const toSuggestions = (data) => [
 
 /**
  * Navbar search: a search icon that opens into a box with instant suggestions.
- * Arrow keys move through them, Enter opens one, or shows every result on /search.
+ * On phones the box covers the whole bar. Arrow keys move through them, Enter opens one, or shows every result on /search.
  */
 const NavSearch = () => {
   const navigate = useNavigate();
@@ -108,9 +108,9 @@ const NavSearch = () => {
         setFocused(false);
         if (!query) close();
       }}
-      className="relative"
+      className="max-sm:absolute max-sm:inset-0 max-sm:z-10 max-sm:flex max-sm:items-center max-sm:bg-mm-bg max-sm:px-4 sm:relative"
     >
-      <div className="flex h-10 w-[min(70vw,280px)] items-center gap-2 border border-white/80 bg-black/80 px-2.5 motion-safe:animate-[searchOpen_200ms_ease-out]">
+      <div className="flex h-10 w-full items-center gap-2 border border-white/80 bg-black/80 px-2.5 focus-within:border-mm-accent sm:w-[280px] motion-safe:animate-[searchOpen_200ms_ease-out]">
         <FiSearch aria-hidden="true" className="shrink-0 text-lg text-mm-ink" />
         <label htmlFor="nav-search" className="sr-only">
           Search movies and TV shows
@@ -131,13 +131,13 @@ const NavSearch = () => {
           placeholder="Titles, TV shows, members' picks"
           className="min-w-0 flex-1 bg-transparent text-sm text-mm-ink placeholder:text-mm-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
-        <button type="button" onClick={close} aria-label="Close search" className="shrink-0 text-mm-muted hover:text-mm-ink">
+        <button type="button" onClick={close} aria-label="Close search" className="-mr-2.5 flex size-10 shrink-0 items-center justify-center text-lg text-mm-muted hover:text-mm-ink">
           <FiX aria-hidden="true" />
         </button>
       </div>
 
       {showList && (
-        <div className="absolute top-full right-0 z-50 mt-1 w-[min(92vw,360px)] overflow-hidden rounded-[4px] border border-mm-border bg-mm-surface shadow-2xl shadow-black/60">
+        <div className="absolute top-full right-0 z-50 mt-1 max-sm:inset-x-4 sm:w-[360px] overflow-hidden rounded-[4px] border border-mm-border bg-mm-surface shadow-2xl shadow-black/60">
           <ul id="nav-search-list" role="listbox" aria-label="Suggestions" className="max-h-[60vh] overflow-y-auto py-1">
             {suggestions.map((s, i) => (
               <li
@@ -159,7 +159,7 @@ const NavSearch = () => {
                 </span>
               </li>
             ))}
-            {suggestions.length === 0 && <li className="px-3 py-3 text-sm text-mm-muted">No quick matches</li>}
+            {suggestions.length === 0 && <li className="px-3 py-3 text-sm text-mm-muted" role="option" aria-disabled="true" aria-selected={false}>No quick matches</li>}
           </ul>
           <button
             type="button"

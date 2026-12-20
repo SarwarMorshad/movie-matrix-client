@@ -7,7 +7,7 @@ const CastRow = ({ cast }) => {
       <h2 id="cast-title" className="font-display text-2xl font-extrabold text-mm-ink">
         Cast
       </h2>
-      <ul className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:thin]">
+      <ul tabIndex={0} aria-label="Cast, scrolls sideways" className="flex gap-5 overflow-x-auto pb-2 [scrollbar-width:thin]">
         {cast.map((person) => (
           <li key={`${person.name}-${person.character}`} className="flex w-28 shrink-0 flex-col items-center gap-2 text-center">
             <span className="flex size-24 items-center justify-center overflow-hidden rounded-full bg-mm-raised font-display text-2xl font-extrabold text-mm-muted">

@@ -17,7 +17,7 @@ const AuthShell = ({ title, subtitle, flipped = false, children }) => {
   const fadeIn = useRef(!backdrop).current;
 
   return (
-    <div className="grid min-h-screen flex-1 lg:grid-cols-2">
+    <div className="grid min-h-dvh flex-1 lg:grid-cols-2">
       {/* Form side */}
       {/* The two panels carry view-transition names, so switching between Sign in
           and Sign up (links with viewTransition) slides them past each other */}

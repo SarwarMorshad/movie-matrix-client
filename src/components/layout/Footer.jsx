@@ -13,10 +13,10 @@ const Footer = () => (
     <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-5 px-6 py-9 text-sm text-mm-muted">
       <Logo size="sm" />
       <nav aria-label="Footer">
-        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+        <ul className="flex flex-wrap gap-x-6">
           {links.map((l) => (
             <li key={l.to}>
-              <Link to={l.to} className="hover:text-mm-ink">
+              <Link to={l.to} className="inline-block py-1.5 hover:text-mm-ink">
                 {l.label}
               </Link>
             </li>

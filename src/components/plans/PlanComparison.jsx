@@ -8,17 +8,17 @@ const PlanComparison = ({ selected }) => (
       Compare plans
     </h2>
     <div className="overflow-x-auto rounded-xl border border-mm-border bg-mm-surface">
-      <table className="w-full min-w-[560px] text-sm">
+      <table className="w-full text-xs sm:min-w-[560px] sm:text-sm">
         <thead>
           <tr className="border-b border-mm-border">
-            <th scope="col" className="p-4 text-left font-medium text-mm-muted">
+            <th scope="col" className="p-3 text-left font-medium sm:p-4 text-mm-muted">
               Feature
             </th>
             {PLAN_ORDER.map((key) => (
               <th
                 key={key}
                 scope="col"
-                className={`w-32 p-4 text-center font-display text-base font-extrabold ${
+                className={`w-[70px] px-1 py-3 text-center font-display text-sm sm:w-32 sm:p-4 sm:text-base font-extrabold ${
                   selected === key ? "bg-mm-accent/10 text-mm-accent" : "text-mm-ink"
                 }`}
               >
@@ -30,11 +30,11 @@ const PlanComparison = ({ selected }) => (
         <tbody className="divide-y divide-mm-border">
           {FEATURES.map((f) => (
             <tr key={f.label}>
-              <th scope="row" className="p-4 text-left font-normal text-mm-ink">
+              <th scope="row" className="p-3 text-left font-normal sm:p-4 text-mm-ink">
                 {f.label}
               </th>
               {PLAN_ORDER.map((key) => (
-                <td key={key} className={`p-4 text-center ${selected === key ? "bg-mm-accent/10" : ""}`}>
+                <td key={key} className={`px-1 py-3 text-center sm:p-4 ${selected === key ? "bg-mm-accent/10" : ""}`}>
                   <span className="inline-flex justify-center">
                     <FeatureValue value={f[key]} />
                   </span>

@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { AuthContext } from "../context/AuthContext";
 import * as api from "../api/api";
 import { passwordMeetsRules } from "../utils/password";
+import { focusFirstError } from "../utils/focusFirstError";
 import { authErrorMessage, isCancelledPopup } from "../utils/authErrors";
 import { TextField } from "../components/ui";
 import { AuthShell, GoogleButton, SubmitButton, PasswordChecklist } from "../components/auth";
@@ -54,7 +55,7 @@ const Register = () => {
     const errors = validate(values);
     setFieldErrors(errors);
     setError("");
-    if (Object.keys(errors).length) return;
+    if (Object.keys(errors).length) return focusFirstError(form);
 
     setBusy(true);
     try {

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
-// "Movie Matrix" wordmark with the play-button badge
-const Logo = ({ size = "md" }) => {
+// "Movie Matrix" wordmark with the play-button badge; `compact` shows only the badge on phones
+const Logo = ({ size = "md", compact = false }) => {
   const big = size === "md";
   return (
     <Link
@@ -19,7 +19,7 @@ const Logo = ({ size = "md" }) => {
           <path d="M8 5.5v13l10.5-6.5z" />
         </svg>
       </span>
-      <span>
+      <span className={compact ? "max-sm:hidden" : ""}>
         Movie<span className="text-mm-accent">Matrix</span>
       </span>
     </Link>

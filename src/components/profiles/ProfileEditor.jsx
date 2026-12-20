@@ -5,6 +5,8 @@ import { AVATARS } from "../../config/avatars";
 import ProfileAvatar from "./ProfileAvatar";
 import PinInput from "./PinInput";
 import { Button, ConfirmDialog, TextField } from "../ui";
+import { focusFirstError } from "../../utils/focusFirstError";
+import { radioKeys } from "../../utils/radioKeys";
 
 const MAX_NAME = 20;
 
@@ -45,7 +47,7 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
     else if (cleanName.length > MAX_NAME) found.name = `Up to ${MAX_NAME} characters`;
     if (pinAction === "set" && pin.length !== 4) found.pin = "Enter 4 digits";
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) return focusFirstError(e.currentTarget);
 
     setSaving(true);
     try {
@@ -108,13 +110,14 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
 
           <fieldset className="flex flex-col gap-3">
             <legend className="mb-3 text-sm font-semibold text-mm-ink">Avatar</legend>
-            <div role="radiogroup" aria-label="Avatar" className="grid grid-cols-6 gap-2.5">
+            <div role="radiogroup" aria-label="Avatar" onKeyDown={radioKeys} className="grid grid-cols-4 gap-2.5 sm:grid-cols-6">
               {AVATARS.map((a, i) => (
                 <button
                   key={a.id}
                   type="button"
                   role="radio"
                   aria-checked={avatar === a.id}
+                  tabIndex={avatar === a.id ? 0 : -1}
                   aria-label={`Avatar ${i + 1}`}
                   onClick={() => setAvatar(a.id)}
                   className={`rounded-[8px] p-0.5 transition ${
@@ -175,7 +178,7 @@ const ProfileEditor = ({ profile, verifiedPin = null, usedAvatars = [], onSaved,
               <div className="flex flex-col gap-2">
                 <p className="text-sm text-mm-muted">{profile?.hasPin ? "New PIN" : "Choose a PIN"}</p>
                 <PinInput value={pin} onChange={setPin} label="New 4-digit PIN" error={Boolean(errors.pin)} />
-                {errors.pin && <p className="text-sm text-mm-danger-ink">{errors.pin}</p>}
+                {errors.pin && <p role="alert" className="text-sm text-mm-danger-ink">{errors.pin}</p>}
               </div>
             )}
             {pinAction === "remove" && <p className="text-sm text-mm-muted">The PIN will be removed when you save.</p>}

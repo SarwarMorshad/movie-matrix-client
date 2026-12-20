@@ -3,9 +3,9 @@ import { FEATURES, formatPrice } from "../../config/plans";
 
 const FeatureValue = ({ value }) =>
   value === true ? (
-    <FiCheck aria-label="Included" className="text-lg text-mm-accent" />
+    <FiCheck role="img" aria-label="Included" className="text-lg text-mm-accent" />
   ) : value === false ? (
-    <FiMinus aria-label="Not included" className="text-lg text-mm-faint" />
+    <FiMinus role="img" aria-label="Not included" className="text-lg text-mm-faint" />
   ) : (
     <span className="font-semibold text-mm-ink">{value}</span>
   );

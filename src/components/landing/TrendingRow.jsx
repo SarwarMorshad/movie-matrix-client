@@ -5,7 +5,7 @@ import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 // Horizontal "Top 10" row: big outlined rank numbers next to each poster
 const TrendingRow = ({ movies, title = "Trending Now" }) => {
   const rowRef = useRef(null);
-  const scroll = (dir) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.8, behavior: "smooth" });
+  const scroll = (dir) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.8 });
   const arrow =
     "absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-mm-raised/90 text-2xl text-mm-ink shadow-lg hover:bg-mm-field md:flex";
 

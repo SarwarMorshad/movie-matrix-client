@@ -172,7 +172,7 @@ const AdminUsers = () => {
 
       {data && (
         <>
-          <div className="overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
+          <div role="region" aria-label="Table, scrolls sideways" tabIndex={0} className="overflow-x-auto rounded-card border border-mm-border bg-mm-surface">
             <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
                 <tr className="border-b border-mm-border text-xs tracking-wide text-mm-muted uppercase">
@@ -210,7 +210,7 @@ const AdminUsers = () => {
                         <span className="flex items-center gap-2">
                           {u.provider === "google" ? <FcGoogle aria-hidden="true" /> : <MdOutlineEmail aria-hidden="true" />}
                           {u.provider === "google" ? "Google" : "Email"}
-                          {u.emailVerified && <FiCheckCircle aria-label="Email verified" className="text-green-400" />}
+                          {u.emailVerified && <FiCheckCircle role="img" aria-label="Email verified" className="text-green-400" />}
                         </span>
                       </td>
                       <td className="px-4 py-3">
@@ -239,9 +239,9 @@ const AdminUsers = () => {
                       <td className="px-4 py-3 whitespace-nowrap text-mm-muted">{formatDate(u.lastSignIn)}</td>
                       <td className="px-4 py-3 text-mm-muted">
                         <span className="flex items-center gap-3 whitespace-nowrap" title="Movies added · reviews · profiles">
-                          <span className="flex items-center gap-1"><FiFilm aria-label="Movies added" /> {u.moviesAdded}</span>
-                          <span className="flex items-center gap-1"><FiStar aria-label="Reviews" /> {u.reviews}</span>
-                          <span className="flex items-center gap-1"><FiUser aria-label="Profiles" /> {u.profiles}</span>
+                          <span className="flex items-center gap-1"><FiFilm role="img" aria-label="Movies added" /> {u.moviesAdded}</span>
+                          <span className="flex items-center gap-1"><FiStar role="img" aria-label="Reviews" /> {u.reviews}</span>
+                          <span className="flex items-center gap-1"><FiUser role="img" aria-label="Profiles" /> {u.profiles}</span>
                         </span>
                       </td>
                       <td className="px-4 py-3">

@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { FaPlay } from "react-icons/fa";
-import { FiChevronLeft, FiChevronRight, FiInfo } from "react-icons/fi";
+import { FiChevronLeft, FiChevronRight, FiInfo, FiPause, FiPlay } from "react-icons/fi";
 import * as api from "../../api/api";
 import { Button, TrailerModal } from "../ui";
 import { formatRating } from "../../utils/format";
@@ -9,6 +9,7 @@ import { FILM_GENRE_NAMES, TV_GENRE_NAMES } from "../../config/movies";
 import MyListButton from "../common/MyListButton";
 
 const AUTOPLAY_MS = 8000;
+const SWIPE_PX = 50; // how far a finger must move sideways to change slide
 
 // What differs between a film slide and a series slide
 const KINDS = {
@@ -19,6 +20,7 @@ const KINDS = {
 /**
  * Full-width featured slider for the signed-in home page: this week's trending
  * films and series on their real TMDB backdrops, with "Play trailer", "More info" and My List.
+ * Arrow buttons with a mouse, swipes on touch screens, and a pause button for the auto-advance.
  * Each item has `type` "film" or "series" (as the server sends them) and either `rank` in its own
  * trending list or `featured: true` when an admin picked it.
  *
@@ -26,7 +28,9 @@ const KINDS = {
  */
 const HeroSlider = ({ items: films }) => {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(false); // for now, while hovered or focused
+  const [stopped, setStopped] = useState(false); // by the pause button, until pressed again
+  const touch = useRef(null); // where a swipe started
   const [trailer, setTrailer] = useState(null); // { key, title } while the trailer is open
   const [loadingTrailer, setLoadingTrailer] = useState(false);
   const count = films.length;
@@ -36,15 +40,27 @@ const HeroSlider = ({ items: films }) => {
   // Auto-advance, unless paused (hover/focus/trailer) or the user prefers less motion
   useEffect(() => {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (paused || trailer || reduceMotion || count < 2) return;
+    if (paused || stopped || trailer || reduceMotion || count < 2) return;
     const timer = setTimeout(() => go(index + 1), AUTOPLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, paused, trailer, count, go]);
+  }, [index, paused, stopped, trailer, count, go]);
 
   if (!count) return null;
   const film = films[index];
   const kind = KINDS[film.type] || KINDS.film;
   const genres = (film.genreIds || []).map((id) => kind.genres[id]).filter(Boolean).slice(0, 3);
+
+  const startSwipe = (e) => {
+    touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const endSwipe = (e) => {
+    if (!touch.current || trailer || count < 2) return;
+    const dx = e.changedTouches[0].clientX - touch.current.x;
+    const dy = e.changedTouches[0].clientY - touch.current.y;
+    touch.current = null;
+    // Mostly sideways, so scrolling the page doesn't change the slide
+    if (Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1));
+  };
 
   // The trailer key lives on the details endpoint, so fetch it on demand
   const playTrailer = async () => {
@@ -63,11 +79,13 @@ const HeroSlider = ({ items: films }) => {
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Trending now"
+      aria-label="Featured titles"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
+      onTouchStart={startSwipe}
+      onTouchEnd={endSwipe}
       className="relative isolate overflow-hidden bg-mm-raised"
     >
       {/* Backdrop */}
@@ -141,7 +159,15 @@ const HeroSlider = ({ items: films }) => {
           >
             <FiChevronRight aria-hidden="true" />
           </button>
-          <div className="absolute inset-x-0 bottom-8 flex justify-center gap-1">
+          <div className="absolute inset-x-0 bottom-8 flex items-center justify-center gap-1">
+            <button
+              type="button"
+              onClick={() => setStopped((s) => !s)}
+              aria-label={stopped ? "Play slideshow" : "Pause slideshow"}
+              className="flex size-7 items-center justify-center text-white/70 hover:text-white motion-reduce:hidden"
+            >
+              {stopped ? <FiPlay aria-hidden="true" /> : <FiPause aria-hidden="true" />}
+            </button>
             {films.map((f, i) => (
               <button
                 key={`${f.type}-${f.id}`}

@@ -33,7 +33,7 @@ const ProfileTile = ({ profile, manage, onClick }) => (
       </span>
       <span className="flex max-w-full items-center gap-1.5 text-mm-muted transition-colors group-hover:text-mm-ink group-focus-visible:text-mm-ink">
         <span className="truncate text-base sm:text-lg">{profile.name}</span>
-        {profile.hasPin && <FiLock aria-label="PIN lock on" className="shrink-0 text-sm" />}
+        {profile.hasPin && <FiLock role="img" aria-label="PIN lock on" className="shrink-0 text-sm" />}
       </span>
       {profile.isKids && (
         <span className="-mt-1 rounded-full bg-mm-accent px-2.5 py-0.5 font-display text-[11px] font-extrabold tracking-wider text-mm-on-accent uppercase">
@@ -187,7 +187,7 @@ const Profiles = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-mm-bg">
+    <div className="flex min-h-dvh flex-col bg-mm-bg">
       <Helmet>
         <title>{manage ? "Manage profiles · Movie Matrix" : "Who's watching? · Movie Matrix"}</title>
       </Helmet>
