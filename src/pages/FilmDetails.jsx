@@ -8,7 +8,10 @@ import KidsBlocked from "../components/kids/KidsBlocked";
 import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import FilmCard from "../components/film/FilmCard";
 import CastRow from "../components/tv/CastRow";
+import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
+import WhereToWatch from "../components/common/WhereToWatch";
+import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
 
 const Fact = ({ label, children }) =>
@@ -115,11 +118,14 @@ const FilmDetails = () => {
               </Button>
             )}
             <MyListButton type="film" id={film.id} />
+            <LikeButtons type="film" id={film.id} />
           </div>
         </div>
       </section>
 
       <div className="flex flex-col gap-14 px-4 pb-20 sm:px-8 lg:px-14">
+        <WhereToWatch type="film" id={film.id} />
+
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start">
           <div className="min-w-0 flex-1">
             <CastRow cast={film.cast} />
@@ -138,6 +144,10 @@ const FilmDetails = () => {
               <Fact label="TMDB votes">{film.voteCount ? film.voteCount.toLocaleString("en-US") : null}</Fact>
             </dl>
           </aside>
+        </div>
+
+        <div className="w-full max-w-4xl">
+          <TitleReviews type="film" id={film.id} />
         </div>
       </div>
 

@@ -5,9 +5,10 @@ import { formatRating, formatRuntime } from "../../utils/format";
 
 const PAGES = { film: (id) => `/film/${id}`, series: (id) => `/tv/${id}` };
 
-// "Drama • 2024 • 2 Seasons • TV-MA"
+// "Drama • 2024 • 2 Seasons • TV-MA", after the item's own note if it has one ("S2 E5")
 const metaLine = (item, details) =>
   [
+    item.note,
     details?.genres?.[0],
     item.year,
     item.type === "series"
@@ -30,7 +31,7 @@ const Pill = ({ children }) => (
  */
 const ExpandedTile = ({ item, leaving = false }) => {
   const details = useTitleDetails(item.type, item.id);
-  const page = PAGES[item.type](item.id);
+  const page = item.page ?? PAGES[item.type](item.id); // `page`: a more exact place, e.g. one season
   const meta = metaLine(item, details);
 
   return (

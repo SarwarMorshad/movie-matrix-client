@@ -1,3 +1,5 @@
+import { radioKeys } from "../../utils/radioKeys";
+
 // Monthly / Yearly switch for the Plans page
 const BillingToggle = ({ value, onChange, saving }) => {
   const options = [
@@ -6,7 +8,7 @@ const BillingToggle = ({ value, onChange, saving }) => {
   ];
 
   return (
-    <div role="radiogroup" aria-label="Billing" className="inline-flex rounded-full border border-white/15 bg-black/50 p-1 backdrop-blur-sm">
+    <div role="radiogroup" aria-label="Billing" onKeyDown={radioKeys} className="inline-flex rounded-full border border-white/15 bg-black/50 p-1 backdrop-blur-sm">
       {options.map((o) => {
         const active = value === o.key;
         return (
@@ -15,6 +17,7 @@ const BillingToggle = ({ value, onChange, saving }) => {
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active ? 0 : -1}
             onClick={() => onChange(o.key)}
             className={`flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
               active ? "bg-mm-ink text-mm-bg" : "text-mm-muted hover:text-mm-ink"

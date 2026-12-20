@@ -109,7 +109,7 @@ const AllMovies = () => {
 
   const goToPage = (p) => {
     update({ page: p > 1 ? String(p) : "" });
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
 
   const hasFilters = Boolean(search || genre || language || minRating);

@@ -10,6 +10,7 @@ import Logo from "../components/layout/Logo";
 import ProfileAvatar from "../components/profiles/ProfileAvatar";
 import ProfileEditor from "../components/profiles/ProfileEditor";
 import PinPrompt from "../components/profiles/PinPrompt";
+import ForgotPin from "../components/profiles/ForgotPin";
 import { Button, Spinner } from "../components/ui";
 
 const MAX_PROFILES = 5;
@@ -33,7 +34,7 @@ const ProfileTile = ({ profile, manage, onClick }) => (
       </span>
       <span className="flex max-w-full items-center gap-1.5 text-mm-muted transition-colors group-hover:text-mm-ink group-focus-visible:text-mm-ink">
         <span className="truncate text-base sm:text-lg">{profile.name}</span>
-        {profile.hasPin && <FiLock aria-label="PIN lock on" className="shrink-0 text-sm" />}
+        {profile.hasPin && <FiLock role="img" aria-label="PIN lock on" className="shrink-0 text-sm" />}
       </span>
       {profile.isKids && (
         <span className="-mt-1 rounded-full bg-mm-accent px-2.5 py-0.5 font-display text-[11px] font-extrabold tracking-wider text-mm-on-accent uppercase">
@@ -57,7 +58,8 @@ const Profiles = () => {
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const manage = params.get("manage") === "1";
-  // null = the grid; { type: "pin", profile, next: "open" | "edit" }; { type: "edit", profile (null = new), pin }
+  // null = the grid; { type: "pin", profile, next: "open" | "edit" };
+  // { type: "forgot", … same } to reset the PIN; { type: "edit", profile (null = new), pin }
   // Coming from the navbar to switch to a locked profile? Start on its PIN screen.
   const [view, setView] = useState(() => {
     const target = location.state?.unlock && profiles?.find((p) => p.id === location.state.unlock);
@@ -99,6 +101,13 @@ const Profiles = () => {
     await refresh().catch(() => {});
   };
 
+  // PIN reset: carry on to where the PIN was being asked for
+  const afterReset = (profile, pin) => {
+    refresh().catch(() => {});
+    if (view.next === "edit") setView({ type: "edit", profile, pin });
+    else enter(profile);
+  };
+
   let content;
   if (failed) {
     content = (
@@ -115,10 +124,13 @@ const Profiles = () => {
       <PinPrompt
         profile={view.profile}
         purpose={view.next}
+        onForgot={() => setView({ ...view, type: "forgot" })}
         onCancel={() => setView(null)}
         onUnlocked={(pin) => (view.next === "edit" ? setView({ type: "edit", profile: view.profile, pin }) : enter(view.profile))}
       />
     );
+  } else if (view?.type === "forgot") {
+    content = <ForgotPin profile={view.profile} onDone={afterReset} onCancel={() => setView({ ...view, type: "pin" })} />;
   } else if (view?.type === "edit") {
     content = (
       <ProfileEditor
@@ -187,7 +199,7 @@ const Profiles = () => {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-mm-bg">
+    <div className="flex min-h-dvh flex-col bg-mm-bg">
       <Helmet>
         <title>{manage ? "Manage profiles · Movie Matrix" : "Who's watching? · Movie Matrix"}</title>
       </Helmet>

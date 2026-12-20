@@ -52,18 +52,26 @@ const ReviewForm = ({ initial, busy, onSubmit, onCancel }) => {
 };
 
 /**
- * Reviews & Ratings for a movie: community score, your own review
+ * Reviews & Ratings for any title: community score, your own review
  * (write / edit / delete) and everyone else's.
+ *   target  what a new review is for: { movieId } or { type: "film" | "series", tmdbId }
+ *   noun    "movie" or "series", for the log-in prompt
+ *
+ * <Reviews target={{ movieId: movie._id }} reviews={movie.reviews} communityRating={8.5} onChanged={reload} />
  */
-const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
+const Reviews = ({ target, noun = "movie", reviews, communityRating, onChanged }) => {
   const { user } = useContext(AuthContext);
   const location = useLocation();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const mine = user ? reviews.find((r) => r.userEmail?.toLowerCase() === user.email?.toLowerCase()) : null;
+  // Films and series come with `mine`; members' movies with the reviewer's email
+  const mine = user
+    ? reviews.find((r) => r.mine ?? (r.userEmail && r.userEmail.toLowerCase() === user.email?.toLowerCase()))
+    : null;
   const others = reviews.filter((r) => r !== mine);
+  const counted = reviews.filter((r) => !r.hidden).length; // only the author still sees a hidden one
 
   const save = async (values) => {
     setBusy(true);
@@ -72,11 +80,11 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
         await api.updateReview(mine._id, values);
         toast.success("Review updated");
       } else {
-        await api.addReview({ movieId, ...values, userName: user.displayName, userPhoto: user.photoURL });
+        await api.addReview({ ...target, ...values });
         toast.success("Thanks for your review!");
       }
+      await onChanged(); // first, so the old text doesn't show for a moment
       setEditing(false);
-      await onChanged();
     } catch (error) {
       toast.error(error.response?.data?.message || "Couldn't save your review");
     } finally {
@@ -108,10 +116,10 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
           </h2>
         </div>
         <p className="text-sm text-mm-muted">
-          {reviews.length ? (
+          {counted ? (
             <>
               <span className="font-display text-2xl font-extrabold text-mm-ink">★ {communityRating}</span> / 10 from{" "}
-              {reviews.length} review{reviews.length > 1 ? "s" : ""}
+              {counted} review{counted > 1 ? "s" : ""}
             </>
           ) : (
             "No reviews yet"
@@ -122,7 +130,7 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
       {/* Your review: form, your posted review, or a prompt to log in */}
       {!user ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed border-mm-field p-5">
-          <p className="text-mm-muted">Log in to rate this movie and share your review.</p>
+          <p className="text-mm-muted">Log in to rate this {noun} and share your review.</p>
           <Button variant="outline" to="/login" state={{ from: location }}>
             Log in
           </Button>
@@ -161,6 +169,7 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
                     {formatDate(r.createdAt)}
                     {r.updatedAt && " · edited"}
                   </p>
+                  {r.hidden && <p className="text-sm text-mm-muted">An admin has hidden this review. Only you can see it, and it doesn't count toward the score.</p>}
                   {r.comment && <p className="text-[15px] leading-relaxed whitespace-pre-line text-mm-ink/90">{r.comment}</p>}
                   {isMine && (
                     <div className="mt-1 flex gap-2">
@@ -192,4 +201,4 @@ const MovieReviews = ({ movieId, reviews, communityRating, onChanged }) => {
   );
 };
 
-export default MovieReviews;
+export default Reviews;

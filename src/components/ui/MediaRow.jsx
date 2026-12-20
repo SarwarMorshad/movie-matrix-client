@@ -26,7 +26,7 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
   const activeRef = useRef(null);
   const [active, setActive] = useState(null); // key of the grown tile
   const [closing, setClosing] = useState(null); // key of the tile shrinking back, while it animates
-  const scroll = (dir) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85, behavior: "smooth" });
+  const scroll = (dir) => rowRef.current?.scrollBy({ left: dir * rowRef.current.clientWidth * 0.85 });
 
   // Grow `key` (or none); the tile that was grown keeps its wide card while it shrinks back
   const show = (key) => {
@@ -69,16 +69,16 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
       const tile = row?.querySelector('[data-active="true"]');
       if (!row || !tile) return;
       const overflow = tile.getBoundingClientRect().right - row.getBoundingClientRect().right;
-      if (overflow > 0) row.scrollBy({ left: overflow + 4, behavior: "smooth" });
+      if (overflow > 0) row.scrollBy({ left: overflow + 4 });
     }, RESIZE_MS + 20);
     return () => clearTimeout(t);
   }, [active]);
 
   if (!items?.length) return null;
 
-  // Scroll arrows; hidden while a tile is grown so they don't cover its picture
+  // Scroll arrows, for a mouse only (touch screens swipe the row); hidden while a tile is grown so they don't cover its picture
   const arrow = `absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-2xl text-mm-ink opacity-0 transition-opacity group-hover/row:opacity-100 hover:bg-black/90 focus-visible:opacity-100 ${
-    active === null ? "md:flex" : ""
+    active === null ? "[@media(hover:hover)]:md:flex" : ""
   }`;
 
   return (
@@ -88,7 +88,7 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
           {title}
         </h2>
         {action && (
-          <Link to={action.to} className="text-sm font-semibold text-mm-accent hover:underline">
+          <Link to={action.to} className="py-1 text-sm font-semibold text-mm-accent hover:underline">
             {action.label} ›
           </Link>
         )}

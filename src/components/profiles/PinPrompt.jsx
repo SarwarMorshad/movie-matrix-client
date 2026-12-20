@@ -8,9 +8,9 @@ import { Button } from "../ui";
  * "Profile lock is on. Enter your PIN to open Sam." Checks the PIN on the server
  * and calls onUnlocked(pin) when it's right.
  *
- * <PinPrompt profile={profile} onUnlocked={(pin) => …} onCancel={() => …} />
+ * <PinPrompt profile={profile} onUnlocked={(pin) => …} onForgot={() => …} onCancel={() => …} />
  */
-const PinPrompt = ({ profile, onUnlocked, onCancel, purpose = "open" }) => {
+const PinPrompt = ({ profile, onUnlocked, onForgot, onCancel, purpose = "open" }) => {
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,9 +54,14 @@ const PinPrompt = ({ profile, onUnlocked, onCancel, purpose = "open" }) => {
       <p role="alert" className="min-h-5 text-sm text-mm-danger-ink">
         {error}
       </p>
-      <Button variant="ghost" onClick={onCancel}>
-        Cancel
-      </Button>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant="ghost" onClick={onForgot}>
+          Forgot PIN?
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 };

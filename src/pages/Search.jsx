@@ -74,7 +74,7 @@ const Search = () => {
   };
   const goToPage = (p) => {
     setParam("page", p > 1 ? String(p) : "");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
 
   const { status, data } = state;

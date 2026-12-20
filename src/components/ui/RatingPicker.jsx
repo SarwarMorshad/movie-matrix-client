@@ -7,7 +7,7 @@ const RatingPicker = ({ value, onChange, label = "Your rating" }) => (
     <legend className="mb-2.5 p-0 text-sm font-semibold text-mm-ink">
       {label}: <span className="text-mm-accent">{value ? `${value} / 10` : "pick a score"}</span>
     </legend>
-    <div className="flex flex-wrap gap-1.5">
+    <div className="grid w-fit grid-cols-5 gap-1.5 sm:flex">
       {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => {
         const lit = value >= n;
         return (

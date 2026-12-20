@@ -20,18 +20,25 @@ const NAV_LINKS = [
   { to: "/my-collection", label: "My Collection", auth: true, notForKids: true },
 ];
 
-// Closes a popup on outside click or Escape
+// Closes a popup on outside click, when Tab leaves it, or on Escape (back to the button that opened it)
 const useDismiss = (open, setOpen, ref) => {
   useEffect(() => {
     if (!open) return;
-    const close = (e) => {
-      if (e.type === "keydown" ? e.key === "Escape" : !ref.current?.contains(e.target)) setOpen(false);
+    const closeOutside = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false);
     };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
+    const closeOnEscape = (e) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      ref.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("mousedown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
+      document.removeEventListener("mousedown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open, setOpen, ref]);
 };
@@ -47,7 +54,6 @@ const BrowseMenu = ({ links }) => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
         aria-expanded={open}
         className="flex h-10 items-center gap-1 text-sm font-semibold text-mm-ink"
       >
@@ -55,7 +61,6 @@ const BrowseMenu = ({ links }) => {
       </button>
       {open && (
         <div
-          role="menu"
           className="absolute top-full left-1/2 z-50 mt-3 w-56 -translate-x-1/2 border-t-2 border-mm-ink bg-black/95 py-2"
         >
           {links.map((l) => (
@@ -63,7 +68,6 @@ const BrowseMenu = ({ links }) => {
               key={l.to}
               to={l.to}
               end={l.end}
-              role="menuitem"
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 `block py-3 text-center text-sm hover:bg-white/5 ${isActive ? "font-bold text-mm-ink" : "text-mm-muted"}`
@@ -121,17 +125,20 @@ const ProfileMenu = ({ user, onLogout }) => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
         aria-expanded={open}
         aria-label={current ? `Account menu, watching as ${current.name}` : "Account menu"}
         className="flex items-center gap-2 text-mm-ink"
       >
         {avatar("size-8")}
-        <FiChevronDown aria-hidden="true" className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+        {/* The Kids bar has more in it, so phones drop the caret there */}
+        <FiChevronDown
+          aria-hidden="true"
+          className={`transition-transform duration-200 ${open ? "rotate-180" : ""} ${isKids ? "max-sm:hidden" : ""}`}
+        />
       </button>
 
       {open && (
-        <div role="menu" className="absolute top-full right-0 z-50 mt-4 w-64 border border-white/15 bg-black/95 shadow-2xl">
+        <div className="absolute top-full right-0 z-50 mt-4 max-h-[calc(100dvh-5rem)] w-64 overflow-y-auto border border-white/15 bg-black/95 shadow-2xl">
           <div className="flex items-center gap-3 px-4 py-3">
             {avatar("size-8")}
             <div className="min-w-0">
@@ -143,14 +150,14 @@ const ProfileMenu = ({ user, onLogout }) => {
           {profiles && (
             <div className="flex flex-col border-t border-white/15 py-1">
               {others.map((p) => (
-                <button key={p.id} role="menuitem" type="button" onClick={() => switchTo(p)} className={`${item} w-full text-left`}>
+                <button key={p.id} type="button" onClick={() => switchTo(p)} className={`${item} w-full text-left`}>
                   <ProfileAvatar avatar={p.avatar} className="size-7" />
                   <span className="truncate">{p.name}</span>
-                  {p.hasPin && <FiLock aria-label="PIN lock on" className="ml-auto shrink-0 text-xs text-mm-muted" />}
+                  {p.hasPin && <FiLock role="img" aria-label="PIN lock on" className="ml-auto shrink-0 text-xs text-mm-muted" />}
                 </button>
               ))}
               {!isKids && (
-                <Link role="menuitem" to="/profiles?manage=1" onClick={() => setOpen(false)} className={item}>
+                <Link to="/profiles?manage=1" onClick={() => setOpen(false)} className={item}>
                   <FiEdit2 aria-hidden="true" className="text-mm-muted" /> Manage profiles
                 </Link>
               )}
@@ -160,23 +167,23 @@ const ProfileMenu = ({ user, onLogout }) => {
           {/* Kids profiles only get My List here */}
           <div className="flex flex-col border-t border-white/15 py-1" onClick={() => setOpen(false)}>
             {!isKids && (
-              <Link role="menuitem" to="/profile" className={item}>
+              <Link to="/profile" className={item}>
                 <FiUser aria-hidden="true" className="text-mm-muted" /> Account
               </Link>
             )}
-            <Link role="menuitem" to="/my-watchlist" className={item}>
+            <Link to="/my-watchlist" className={item}>
               <FiHeart aria-hidden="true" className="text-mm-muted" /> My List
             </Link>
             {!isKids && (
               <>
-                <Link role="menuitem" to="/my-collection" className={item}>
+                <Link to="/my-collection" className={item}>
                   <FiFilm aria-hidden="true" className="text-mm-muted" /> My Collection
                 </Link>
-                <Link role="menuitem" to="/add-movie" className={item}>
+                <Link to="/add-movie" className={item}>
                   <FiPlus aria-hidden="true" className="text-mm-muted" /> Add a movie
                 </Link>
                 {isAdmin && (
-                  <Link role="menuitem" to="/admin" className={item}>
+                  <Link to="/admin" className={item}>
                     <FiShield aria-hidden="true" className="text-mm-accent" /> Admin
                   </Link>
                 )}
@@ -184,7 +191,6 @@ const ProfileMenu = ({ user, onLogout }) => {
             )}
           </div>
           <button
-            role="menuitem"
             type="button"
             onClick={onLogout}
             className="flex w-full items-center justify-center gap-2 border-t border-white/15 px-4 py-3.5 text-sm text-mm-ink hover:underline"
@@ -224,10 +230,10 @@ const Navbar = () => {
         transparent ? "bg-linear-to-b from-black/80 to-transparent" : "bg-mm-bg shadow-lg shadow-black/30"
       }`}
     >
-      <nav aria-label="Main" className="flex h-16 items-center gap-3 px-4 sm:gap-6 sm:px-8 lg:h-[68px] lg:px-14">
-        <Logo />
+      <nav aria-label="Main" className="flex h-16 items-center gap-2.5 px-4 sm:gap-6 sm:px-8 lg:h-[68px] lg:px-14">
+        <Logo compact={!minimal} />
         {isKids && (
-          <span className="-ml-1 rounded-full bg-mm-accent px-2.5 py-0.5 font-display text-xs font-extrabold tracking-wider text-mm-on-accent uppercase sm:-ml-3">
+          <span className="rounded-full max-[359px]:hidden bg-mm-accent px-2.5 py-0.5 font-display text-xs font-extrabold tracking-wider text-mm-on-accent uppercase sm:-ml-3">
             Kids
           </span>
         )}
@@ -253,14 +259,14 @@ const Navbar = () => {
           </>
         )}
 
-        <div className="ml-auto flex items-center gap-3 sm:gap-5">
+        <div className="ml-auto flex items-center gap-2.5 sm:gap-5">
           {!minimal && <NavSearch />}
           {isKids && (
             <Link
               to="/profiles"
-              className="rounded-[4px] border border-white/60 px-3 py-1 text-sm font-semibold whitespace-nowrap text-mm-ink hover:border-mm-ink hover:bg-white/10"
+              className="rounded-[4px] border border-white/60 px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-mm-ink hover:border-mm-ink hover:bg-white/10 sm:px-3"
             >
-              Exit Kids
+              Exit<span className="max-sm:sr-only"> Kids</span>
             </Link>
           )}
           {user ? (

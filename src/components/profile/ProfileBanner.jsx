@@ -7,6 +7,7 @@ import PosterWall from "../common/PosterWall";
 import usePosterUrls from "../../hooks/usePosterUrls";
 import { Button, TextField } from "../ui";
 import Avatar from "./Avatar";
+import { focusFirstError } from "../../utils/focusFirstError";
 
 const MAX_NAME_LENGTH = 60; // same limit as the server
 
@@ -53,7 +54,7 @@ const ProfileBanner = ({ planName, startEditing = false }) => {
     else if (cleanName.length > MAX_NAME_LENGTH) found.name = `Keep your name under ${MAX_NAME_LENGTH} characters.`;
     if (cleanPhoto && !isHttpUrl(cleanPhoto)) found.photoURL = "Use a link that starts with http:// or https://";
     setErrors(found);
-    if (Object.keys(found).length) return;
+    if (Object.keys(found).length) return focusFirstError(e.currentTarget);
 
     setSaving(true);
     try {

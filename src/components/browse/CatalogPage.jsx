@@ -136,7 +136,7 @@ const CatalogPage = ({ config }) => {
   };
   const goToPage = (p) => {
     setParam("page", p > 1 ? String(p) : "");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   };
 
   const currentGenre = genre ? genreName(Number(genre)) : null;

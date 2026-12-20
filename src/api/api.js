@@ -46,7 +46,7 @@ export const setKidsMode = (on) => {
   kidsMode = Boolean(on);
 };
 export const isKidsMode = () => kidsMode;
-const KIDS_FILTERED = /^\/(films|tv|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
+const KIDS_FILTERED = /^\/(films|tv|people|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
 api.interceptors.request.use((config) => {
   if (kidsMode && (config.method || "get") === "get" && KIDS_FILTERED.test(config.url || "")) {
     config.params = { ...config.params, kids: 1 };
@@ -121,7 +121,8 @@ export const deleteMovie = (id) => data(api.delete(`/movies/${id}`));
 // ---------- Reviews ----------
 export const getMovieReviews = (movieId) => data(api.get(`/reviews/${movieId}`));
 export const getMyReviews = () => data(api.get("/my-reviews"));
-export const addReview = (review) => data(api.post("/reviews", review));
+export const getTitleReviews = (type, id) => data(api.get(`/reviews/${type}/${id}`)); // type: film | series -> { reviews, communityRating }
+export const addReview = (review) => data(api.post("/reviews", review)); // { movieId } or { type, tmdbId }, plus { rating, comment }
 export const updateReview = (id, review) => data(api.put(`/reviews/${id}`, review));
 export const deleteReview = (id) => data(api.delete(`/reviews/${id}`));
 
@@ -147,6 +148,11 @@ export const getSeason = (id, number) => data(api.get(`/tv/${id}/season/${number
 // ---------- Films (movies from TMDB via our server) ----------
 export const getFilmList = (list, page) => data(api.get(`/films/lists/${list}`, { params: { page } })); // trending | popular | top_rated | now_playing | upcoming
 export const getFilm = (id) => data(api.get(`/films/${id}`));
+// An actor's photo, biography and titles; cards in knownFor / films / series also have `role`
+export const getPerson = (id) => data(api.get(`/people/${id}`));
+// Where to watch a film or series; no country = the visitor's own
+// -> { country, countries: [code], link, stream, free, ads, rent, buy } with services as { id, name, logoUrl }
+export const getWatchOptions = (type, id, country) => data(api.get(`/watch/${type}/${id}`, { params: { country } }));
 export const getFilmGenres = () => data(api.get("/films/genres")); // [{ id, name }]
 export const discoverFilms = (params) => data(api.get("/films/discover", { params })); // { genre, sort, page }
 
@@ -167,6 +173,8 @@ export const createProfile = (profile) => data(api.post("/profiles", profile)); 
 export const updateProfile = (id, changes) => data(api.patch(`/profiles/${id}`, changes)); // { name?, avatar?, pin?, removePin?, currentPin? }
 export const deleteProfile = (id, currentPin) => data(api.delete(`/profiles/${id}`, { data: { currentPin } }));
 export const unlockProfile = (id, pin) => data(api.post(`/profiles/${id}/unlock`, { pin })); // -> { unlocked, token? }; 403 WRONG_PIN, 429 PIN_LOCKED
+// Forgotten PIN, right after confirmIdentity(): set a new PIN, or remove the lock with none. 403 RECENT_SIGN_IN_REQUIRED
+export const resetProfilePin = (id, pin) => data(api.post(`/profiles/${id}/reset-pin`, { pin })); // -> { ...profile, token? }
 
 // ---------- Viewing history ("Recently viewed"), for the profile in use ----------
 // item: { type: "film" | "series" | "movie", viewedAt, ...card }
@@ -174,8 +182,19 @@ export const getHistory = (limit = 20) => data(api.get("/history/me", { params: 
 export const recordView = (type, id) => data(api.post("/history", { type, id }));
 export const removeFromHistory = (type, id) => data(api.delete(`/history/me/${type}/${id}`));
 export const clearHistory = () => data(api.delete("/history/me"));
-// "Because you watched …" rows -> { rows: [{ because: { type, id, title }, items }] }
+// "Because you liked / watched …" rows -> { rows: [{ because: { type, id, title, reason: "liked" | "watched" }, items }] }
 export const getRecommendations = () => data(api.get("/recommendations/me"));
+
+// ---------- Watched episodes, for the profile in use ----------
+export const getWatchedEpisodes = (seriesId) => data(api.get(`/episodes/me/${seriesId}`)); // -> { watched: { season: [episode] } }
+// { season, episode?, watched } -> { watched }; without `episode` it's the whole season
+export const setEpisodeWatched = (seriesId, change) => data(api.put(`/episodes/me/${seriesId}`, change));
+export const getNextEpisodes = () => data(api.get("/episodes/me/next")); // -> { items: [{ ...card, next: { season, episode, name, airDate } }] }
+
+// ---------- Like / dislike, for the profile in use ----------
+// type: film | series | movie; value: "like" | "dislike" | null (no answer)
+export const getLike = (type, id) => data(api.get(`/likes/me/${type}/${id}`)); // -> { value }
+export const setLike = (type, id, value) => data(api.put("/likes", { type, id, value })); // -> { value }
 
 // ---------- Billing (Stripe Checkout, test mode) ----------
 export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }

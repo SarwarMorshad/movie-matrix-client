@@ -2,6 +2,7 @@ import { Fragment, useContext } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import RouteFocus from "../components/layout/RouteFocus";
 import { Spinner } from "../components/ui";
 import { AuthContext } from "../context/AuthContext";
 import useProfiles from "../hooks/useProfiles";
@@ -27,7 +28,8 @@ const MainLayout = () => {
   // Log in / sign up and "Who's watching?" fill the screen on their own: no navbar or footer
   if (isFullScreenPage(pathname)) {
     return (
-      <div className="flex min-h-screen flex-col bg-mm-bg text-mm-ink">
+      <div className="flex min-h-dvh flex-col bg-mm-bg text-mm-ink">
+        <RouteFocus />
         <Outlet />
       </div>
     );
@@ -35,9 +37,17 @@ const MainLayout = () => {
 
   // The navbar is fixed. Pages with a hero slide under it; others start below it.
   return (
-    <div className="flex min-h-screen flex-col bg-mm-bg text-mm-ink">
+    <div className="flex min-h-dvh flex-col bg-mm-bg text-mm-ink">
+      {/* First Tab stop on every page: jump past the navbar */}
+      <a
+        href="#main"
+        className="fixed top-3 left-3 z-60 -translate-y-20 rounded-card bg-mm-accent px-4 py-2.5 text-sm font-bold text-mm-on-accent focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+      <RouteFocus />
       <Navbar />
-      <main className={`flex grow flex-col ${hasHero(pathname) ? "" : "pt-16 lg:pt-[68px]"}`}>
+      <main id="main" tabIndex={-1} className={`flex grow flex-col ${hasHero(pathname) ? "" : "pt-16 lg:pt-[68px]"}`}>
         {/* Switching profile reloads the page, so rows match the new profile (e.g. Kids) */}
         <Fragment key={current?.id ?? "none"}>
           <Outlet />

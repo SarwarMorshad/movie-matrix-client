@@ -225,15 +225,14 @@ const Library = () => {
           <h1 className="font-display text-4xl font-extrabold text-mm-ink">{tab.label}</h1>
         </div>
 
-        <div role="tablist" aria-label="Library" className="flex gap-1 border-b border-mm-border">
+        <nav aria-label="Library" className="flex gap-1 border-b border-mm-border">
           {TABS.map((t) => {
             const active = t.key === tab.key;
             return (
               <Link
                 key={t.key}
                 to={t.path}
-                role="tab"
-                aria-selected={active}
+                aria-current={active ? "page" : undefined}
                 onClick={(e) => {
                   e.preventDefault();
                   navigate(t.path, { replace: true });
@@ -246,9 +245,9 @@ const Library = () => {
               </Link>
             );
           })}
-        </div>
+        </nav>
 
-        <div role="tabpanel">{tab.key === "list" ? <MyListTab /> : <CollectionTab />}</div>
+        {tab.key === "list" ? <MyListTab /> : <CollectionTab />}
       </div>
     </>
   );

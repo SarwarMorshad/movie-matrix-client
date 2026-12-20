@@ -21,7 +21,7 @@ const PinInput = ({ value, onChange, onComplete, label = "4-digit PIN", error = 
   };
 
   return (
-    <div className={`relative inline-flex gap-3 ${error ? "motion-safe:animate-[pinShake_300ms_ease-in-out]" : ""}`}>
+    <div className={`group relative inline-flex gap-3 ${error ? "motion-safe:animate-[pinShake_300ms_ease-in-out]" : ""}`}>
       {[0, 1, 2, 3].map((i) => {
         const filled = i < value.length;
         const focused = i === Math.min(value.length, 3);
@@ -30,7 +30,7 @@ const PinInput = ({ value, onChange, onComplete, label = "4-digit PIN", error = 
             key={i}
             aria-hidden="true"
             className={`flex size-14 items-center justify-center rounded-[6px] border-2 font-display text-2xl text-mm-ink transition-colors ${
-              error ? "border-mm-danger" : focused ? "border-mm-ink" : "border-white/30"
+              error ? "border-mm-danger" : focused ? "border-mm-ink group-focus-within:border-mm-accent group-focus-within:ring-2 group-focus-within:ring-mm-accent/40" : "border-white/30"
             }`}
           >
             {filled ? "•" : ""}

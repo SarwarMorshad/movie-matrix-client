@@ -19,6 +19,7 @@ import Profile from "../pages/Profile";
 import Plans from "../pages/Plans";
 import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
+import Person from "../pages/Person";
 import Search from "../pages/Search";
 import Profiles from "../pages/Profiles";
 import AdminUsers from "../pages/admin/AdminUsers";
@@ -27,6 +28,7 @@ import AdminReviews from "../pages/admin/AdminReviews";
 import AdminHero from "../pages/admin/AdminHero";
 import AdminStats from "../pages/admin/AdminStats";
 import AdminRoute from "./AdminRoute";
+import GuestRoute from "./GuestRoute";
 
 const router = createBrowserRouter([
   {
@@ -40,11 +42,19 @@ const router = createBrowserRouter([
       },
       {
         path: "/login",
-        element: <Login />,
+        element: (
+          <GuestRoute>
+            <Login />
+          </GuestRoute>
+        ),
       },
       {
         path: "/register",
-        element: <Register />,
+        element: (
+          <GuestRoute>
+            <Register />
+          </GuestRoute>
+        ),
       },
       {
         path: "/forgot-password",
@@ -73,6 +83,10 @@ const router = createBrowserRouter([
       {
         path: "/film/:id",
         element: <FilmDetails />, // a movie from TMDB
+      },
+      {
+        path: "/people/:id",
+        element: <Person />, // an actor, opened from a cast list
       },
       {
         path: "/movies/:id",
