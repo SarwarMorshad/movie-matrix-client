@@ -46,7 +46,7 @@ export const setKidsMode = (on) => {
   kidsMode = Boolean(on);
 };
 export const isKidsMode = () => kidsMode;
-const KIDS_FILTERED = /^\/(films|tv|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
+const KIDS_FILTERED = /^\/(films|tv|people|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
 api.interceptors.request.use((config) => {
   if (kidsMode && (config.method || "get") === "get" && KIDS_FILTERED.test(config.url || "")) {
     config.params = { ...config.params, kids: 1 };
@@ -148,6 +148,8 @@ export const getSeason = (id, number) => data(api.get(`/tv/${id}/season/${number
 // ---------- Films (movies from TMDB via our server) ----------
 export const getFilmList = (list, page) => data(api.get(`/films/lists/${list}`, { params: { page } })); // trending | popular | top_rated | now_playing | upcoming
 export const getFilm = (id) => data(api.get(`/films/${id}`));
+// An actor's photo, biography and titles; cards in knownFor / films / series also have `role`
+export const getPerson = (id) => data(api.get(`/people/${id}`));
 // Where to watch a film or series; no country = the visitor's own
 // -> { country, countries: [code], link, stream, free, ads, rent, buy } with services as { id, name, logoUrl }
 export const getWatchOptions = (type, id, country) => data(api.get(`/watch/${type}/${id}`, { params: { country } }));

@@ -19,6 +19,7 @@ import Profile from "../pages/Profile";
 import Plans from "../pages/Plans";
 import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
+import Person from "../pages/Person";
 import Search from "../pages/Search";
 import Profiles from "../pages/Profiles";
 import AdminUsers from "../pages/admin/AdminUsers";
@@ -82,6 +83,10 @@ const router = createBrowserRouter([
       {
         path: "/film/:id",
         element: <FilmDetails />, // a movie from TMDB
+      },
+      {
+        path: "/people/:id",
+        element: <Person />, // an actor, opened from a cast list
       },
       {
         path: "/movies/:id",
