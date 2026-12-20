@@ -4,15 +4,18 @@ import { Helmet } from "react-helmet-async";
 import { FaPlay } from "react-icons/fa";
 import * as api from "../api/api";
 import useRecordView from "../hooks/useRecordView";
+import useReminders from "../hooks/useReminders";
 import KidsBlocked from "../components/kids/KidsBlocked";
 import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import FilmCard from "../components/film/FilmCard";
 import CastRow from "../components/tv/CastRow";
 import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
+import RemindButton from "../components/releases/RemindButton";
 import WhereToWatch from "../components/common/WhereToWatch";
 import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
+import { isReleased } from "../utils/releaseDates";
 
 const Fact = ({ label, children }) =>
   children ? (
@@ -31,6 +34,8 @@ const FilmDetails = () => {
   const [film, setFilm] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | notFound | kids | error
   useRecordView("film", id, status === "ready");
+  const upcoming = status === "ready" && Boolean(film.releaseDate) && !isReleased(film.releaseDate);
+  const reminders = useReminders({ enabled: upcoming });
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   useEffect(() => {
@@ -117,6 +122,7 @@ const FilmDetails = () => {
                 Play trailer
               </Button>
             )}
+            {upcoming && <RemindButton size="lg" item={film} reminders={reminders} />}
             <MyListButton type="film" id={film.id} />
             <LikeButtons type="film" id={film.id} />
           </div>
@@ -136,7 +142,7 @@ const FilmDetails = () => {
             </h2>
             <dl className="flex flex-col gap-3 text-sm">
               <Fact label="Directed by">{film.directors.join(", ")}</Fact>
-              <Fact label="Released">{formatDate(film.releaseDate)}</Fact>
+              <Fact label={upcoming ? "Coming" : "Released"}>{formatDate(film.releaseDate)}</Fact>
               <Fact label="Runtime">{formatRuntime(film.runtime)}</Fact>
               <Fact label="Genres">{film.genres.join(", ")}</Fact>
               <Fact label="Country">{film.countries.join(", ")}</Fact>

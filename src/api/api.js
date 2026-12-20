@@ -46,7 +46,7 @@ export const setKidsMode = (on) => {
   kidsMode = Boolean(on);
 };
 export const isKidsMode = () => kidsMode;
-const KIDS_FILTERED = /^\/(films|tv|people|search|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
+const KIDS_FILTERED = /^\/(films|tv|people|search|releases|movies-top-rated|movies-recent|movies-browse)(\/|\?|$)/;
 api.interceptors.request.use((config) => {
   if (kidsMode && (config.method || "get") === "get" && KIDS_FILTERED.test(config.url || "")) {
     config.params = { ...config.params, kids: 1 };
@@ -198,6 +198,12 @@ export const getNextEpisodes = () => data(api.get("/episodes/me/next")); // -> {
 // type: film | series | movie; value: "like" | "dislike" | null (no answer)
 export const getLike = (type, id) => data(api.get(`/likes/me/${type}/${id}`)); // -> { value }
 export const setLike = (type, id, value) => data(api.put("/likes", { type, id, value })); // -> { value }
+
+// ---------- New & upcoming, and the profile's reminders ----------
+export const getReleases = (when) => data(api.get(`/releases/${when}`)); // upcoming | new -> { results: [{ ...card, type, releaseDate }] }
+export const getReminders = () => data(api.get("/reminders/me")); // -> { items }, soonest first
+export const addReminder = (type, id) => data(api.post("/reminders", { type, id })); // type: film | series -> { ...card, releaseDate }
+export const removeReminder = (type, id) => data(api.delete(`/reminders/me/${type}/${id}`));
 
 // ---------- Billing (Stripe Checkout, test mode) ----------
 export const startCheckout = (plan, interval) => data(api.post("/billing/checkout", { plan, interval })); // -> { url }

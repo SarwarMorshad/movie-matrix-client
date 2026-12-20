@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { to: "/", label: "Home", end: true },
   { to: "/tv", label: "TV Shows" },
   { to: "/movies", label: "Movies" },
+  { to: "/new", label: "New & Upcoming" },
   { to: "/my-watchlist", label: "My List", auth: true },
   { to: "/my-collection", label: "My Collection", auth: true, notForKids: true },
   { to: "/surprise", label: "Surprise me", auth: true, icon: <FiShuffle aria-hidden="true" className="mr-1.5 inline align-[-2px]" /> },
@@ -51,7 +52,7 @@ const BrowseMenu = ({ links }) => {
   useDismiss(open, setOpen, ref);
 
   return (
-    <div ref={ref} className="relative lg:hidden">
+    <div ref={ref} className="relative xl:hidden">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -242,7 +243,7 @@ const Navbar = () => {
 
         {!minimal && (
           <>
-            <ul className="hidden items-center gap-5 lg:flex">
+            <ul className="hidden items-center gap-5 whitespace-nowrap xl:flex">
               {links.map((l) => (
                 <li key={l.to}>
                   <NavLink
