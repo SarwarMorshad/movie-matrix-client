@@ -27,14 +27,17 @@ const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 // Every row on the home page, in order: movies and TV shows take turns,
 // with the members' own movies in between. `load` returns the row's items.
 // `because: n` is the place of the nth "Because you liked / watched …" row (hidden until there is one).
+// `skip: <row id>` leaves out what that row and the hero already show.
 const ROWS = [
-  { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skipHero: true },
+  { id: "films-top10", title: "Top 10 movies today", load: () => api.getFilmList("trending_today"), renderItem: filmCard, ranked: true },
   // From the episodes the profile has ticked off; hidden until there is one to watch next
   { id: "next-episode", title: "Next episode", nextUp: true, renderItem: nextCard },
   // The profile's own history; empty (so hidden) until it has opened a few titles
   { id: "recently-viewed", title: "Recently viewed", load: () => api.getHistory(20), renderItem: anyCard, getKey: anyKey },
   { id: "because-1", because: 0, renderItem: anyCard },
-  { id: "tv-trending", title: "Trending TV shows", load: () => api.getTvList("trending"), renderItem: seriesCard, skipHero: true, action: { label: "See all", to: "/tv" } },
+  { id: "tv-top10", title: "Top 10 TV shows today", load: () => api.getTvList("trending_today"), renderItem: seriesCard, ranked: true },
+  { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skip: "films-top10" },
+  { id: "tv-trending", title: "Trending TV shows", load: () => api.getTvList("trending"), renderItem: seriesCard, skip: "tv-top10", action: { label: "See all", to: "/tv" } },
   { id: "films-popular", title: "Popular movies", load: () => api.getFilmList("popular"), renderItem: filmCard, action: { label: "See all", to: "/movies" } },
   { id: "because-2", because: 1, renderItem: anyCard },
   { id: "tv-popular", title: "Popular TV shows", load: () => api.getTvList("popular"), renderItem: seriesCard },
@@ -96,11 +99,14 @@ const BrowseHome = () => {
   if (loading) return <Spinner fullPage label="Loading movies and TV shows" />;
 
   const hero = heroPicks.length ? heroPicks : pickHero(items["films-trending"], items["tv-trending"]);
-  const inHero = new Set(hero.map((h) => `${h.type}-${h.id}`));
+  const topTen = (id) => (items[id] || []).slice(0, 10);
   const itemsFor = (row) => {
     if (row.nextUp) return nextUp;
     if (row.because !== undefined) return because[row.because]?.items;
-    return row.skipHero ? (items[row.id] || []).filter((t) => !inHero.has(`${t.type}-${t.id}`)) : items[row.id];
+    if (row.ranked) return topTen(row.id);
+    if (!row.skip) return items[row.id];
+    const above = new Set([...hero, ...topTen(row.skip)].map(anyKey));
+    return (items[row.id] || []).filter((t) => !above.has(anyKey(t)));
   };
 
   return (
@@ -122,6 +128,7 @@ const BrowseHome = () => {
             title={row.title || becauseTitle(because[row.because]?.because)}
             items={itemsFor(row)}
             renderItem={row.renderItem}
+            ranked={row.ranked}
             getKey={row.getKey}
             action={isKids && row.action === SEE_MEMBERS ? undefined : row.action} // the full members' catalogue isn't for kids
           />

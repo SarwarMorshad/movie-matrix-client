@@ -17,9 +17,10 @@ const canHover = () => window.matchMedia("(hover: hover) and (pointer: fine)").m
  * its muted trailer (ExpandedTile), pushing the tiles after it along — like Netflix.
  *
  * <MediaRow id="trending" title="Trending Now" items={series} renderItem={(s) => <SeriesCard series={s} />} />
+ * <MediaRow ... ranked />   // "Top 10" style: a big outlined number beside each card, from 1
  * <MediaRow ... action={{ label: "See all", to: "/movies/community" }} />   // optional link beside the title
  */
-const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => item.id ?? item._id }) => {
+const MediaRow = ({ id, title, items, renderItem, action, ranked = false, getKey = (item) => item.id ?? item._id }) => {
   const rowRef = useRef(null);
   const timer = useRef(null);
   const closeTimer = useRef(null);
@@ -75,6 +76,7 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
   }, [active]);
 
   if (!items?.length) return null;
+  const List = ranked ? "ol" : "ul"; // ranked: screen readers get the number from the list
 
   // Scroll arrows, for a mouse only (touch screens swipe the row); hidden while a tile is grown so they don't cover its picture
   const arrow = `absolute top-[38%] z-10 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/70 text-2xl text-mm-ink opacity-0 transition-opacity group-hover/row:opacity-100 hover:bg-black/90 focus-visible:opacity-100 ${
@@ -99,15 +101,16 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
           <FiChevronLeft aria-hidden="true" />
         </button>
         {/* [contain:paint] stops the cards from widening the page on phones.
-            --tile is a poster's width; a grown tile is 16:9 at the poster's height. */}
-        <ul
+            --tile is a poster's width; a grown tile is 16:9 at the poster's height.
+            --rank is the room for the number on its left (ranked rows only). */}
+        <List
           ref={rowRef}
           onMouseLeave={leaveRow}
-          className={`flex gap-4 overflow-x-auto scroll-smooth pb-2 [--tile:160px] [contain:paint] sm:[--tile:190px] lg:[--tile:220px] 2xl:[--tile:240px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`flex gap-4 overflow-x-auto scroll-smooth pb-2 [--rank:0px] [--tile:160px] [contain:paint] sm:[--tile:190px] lg:[--tile:220px] 2xl:[--tile:240px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             active === null ? "snap-x" : ""
           }`}
         >
-          {items.map((item) => {
+          {items.map((item, i) => {
             const key = getKey(item);
             const isActive = key === active;
             const isClosing = key === closing && !isActive;
@@ -117,18 +120,27 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
               <li
                 key={key}
                 data-active={isActive}
+                style={ranked ? { "--rank": `calc(var(--tile) * ${i < 9 ? 0.5 : 0.86})` } : undefined}
                 onMouseEnter={() => hoverTile(key, item)}
                 className={`relative shrink-0 snap-start transition-[width] duration-800 ease-[cubic-bezier(0.4,0,0.2,1)] motion-reduce:transition-none ${
-                  isActive ? "w-[calc(var(--tile)*8/3)]" : "w-(--tile)"
+                  isActive ? "w-[calc(var(--rank)+var(--tile)*8/3)]" : "w-[calc(var(--rank)+var(--tile))]"
                 } ${isActive || isClosing ? "overflow-hidden" : ""}`}
               >
+                {ranked && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 flex h-[calc(var(--tile)*1.5)] items-end font-display text-[calc(var(--tile)*0.98)] leading-[0.76] font-extrabold tracking-[-0.1em] text-mm-bg select-none [paint-order:stroke_fill] [-webkit-text-stroke:5px_var(--color-mm-muted)]"
+                  >
+                    {i + 1}
+                  </span>
+                )}
                 {/* The poster keeps its width the whole time, so it never stretches and the row keeps its height */}
-                <div inert={isActive} className={`w-(--tile) transition-opacity duration-500 ${isActive ? "opacity-0" : "opacity-100"}`}>
+                <div inert={isActive} className={`relative ml-(--rank) w-(--tile) transition-opacity duration-500 ${isActive ? "opacity-0" : "opacity-100"}`}>
                   {renderItem(item)}
                 </div>
                 {(isActive || isClosing) && (
                   <div
-                    className={`absolute top-0 left-0 ${
+                    className={`absolute top-0 left-(--rank) ${
                       isActive ? "motion-safe:animate-[tileFadeIn_500ms_ease-out]" : "opacity-0 transition-opacity duration-500"
                     }`}
                   >
@@ -138,7 +150,7 @@ const MediaRow = ({ id, title, items, renderItem, action, getKey = (item) => ite
               </li>
             );
           })}
-        </ul>
+        </List>
         <button type="button" onClick={() => scroll(1)} aria-label={`Scroll ${title} right`} className={`${arrow} right-2`}>
           <FiChevronRight aria-hidden="true" />
         </button>
