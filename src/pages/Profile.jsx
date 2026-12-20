@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import { AuthContext } from "../context/AuthContext";
 import * as api from "../api/api";
 import { planFor } from "../config/plans";
+import { forgetAccount } from "../hooks/useAccount";
 import ProfileBanner from "../components/profile/ProfileBanner";
 import StatTiles from "../components/profile/StatTiles";
 import MembershipCard from "../components/profile/MembershipCard";
@@ -33,6 +34,7 @@ const Profile = () => {
     const back = billingReturn;
     (back ? api.syncBilling() : api.getMe())
       .then((me) => {
+        if (back) forgetAccount(); // the plan may have changed
         if (!alive) return;
         setPlanKey(me.plan || "free");
         setBilling(me.billing || null);

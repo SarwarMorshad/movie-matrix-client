@@ -1,8 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { Helmet } from "react-helmet-async";
+import { FiSliders } from "react-icons/fi";
 import { Button, MediaRow, Pagination, Spinner } from "../ui";
 import FeaturedHero from "./FeaturedHero";
+import FilterPanel from "./FilterPanel";
+import { AuthContext } from "../../context/AuthContext";
+import useAccount from "../../hooks/useAccount";
+import useProfiles from "../../hooks/useProfiles";
 
 const SORTS = [
   { value: "popular", label: "Most popular" },
@@ -13,17 +18,21 @@ const SORTS = [
 const selectClass =
   "h-10 rounded-[4px] border border-white/40 bg-black/70 px-3 text-sm font-semibold text-mm-ink focus:border-mm-ink focus:outline-none";
 
-const LoadError = ({ noun }) => (
+const Notice = ({ title, text, children }) => (
   <div className="flex flex-col items-center gap-3 px-6 py-32 text-center">
-    <p className="font-display text-2xl font-extrabold text-mm-ink">Couldn't load {noun}</p>
-    <p className="text-mm-muted">Please check your connection and try again.</p>
-    <Button className="mt-2" onClick={() => window.location.reload()}>
-      Try again
-    </Button>
+    <p className="font-display text-2xl font-extrabold text-mm-ink">{title}</p>
+    <p className="text-mm-muted">{text}</p>
+    <div className="mt-2">{children}</div>
   </div>
 );
 
-// Rows view (no genre picked): featured hero + Netflix-style rows
+const LoadError = ({ noun }) => (
+  <Notice title={`Couldn't load ${noun}`} text="Please check your connection and try again.">
+    <Button onClick={() => window.location.reload()}>Try again</Button>
+  </Notice>
+);
+
+// Rows view (no genre or filter picked): featured hero + Netflix-style rows
 const CatalogRows = ({ config, genreName }) => {
   const [rows, setRows] = useState(null);
   const [error, setError] = useState(false);
@@ -64,8 +73,9 @@ const CatalogRows = ({ config, genreName }) => {
   );
 };
 
-// Genre view: grid of one genre, with sort and pages
-const CatalogGrid = ({ config, genre, sort, page, onPage }) => {
+// Grid view: one genre and / or the advanced filters, with sort and pages.
+// `query` is the search part of the request, e.g. "genre=28&year=1990s&sort=rating&page=2".
+const CatalogGrid = ({ config, query, onPage, onClear }) => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(false);
 
@@ -74,16 +84,23 @@ const CatalogGrid = ({ config, genre, sort, page, onPage }) => {
     setResult(null);
     setError(false);
     config
-      .discover({ genre, sort, page })
+      .discover(Object.fromEntries(new URLSearchParams(query)))
       .then((data) => !cancelled && setResult(data))
       .catch(() => !cancelled && setError(true));
     return () => {
       cancelled = true;
     };
-  }, [config, genre, sort, page]);
+  }, [config, query]);
 
   if (error) return <LoadError noun={config.noun} />;
   if (!result) return <Spinner fullPage label={`Loading ${config.noun}`} />;
+  if (!result.results.length) {
+    return (
+      <Notice title={`No ${config.noun} match`} text={onClear ? "Try a different mix, or clear the filters." : "Try another genre."}>
+        {onClear && <Button onClick={onClear}>Clear filters</Button>}
+      </Notice>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-10 px-4 pt-4 pb-16 sm:px-8 lg:px-14">
@@ -99,14 +116,15 @@ const CatalogGrid = ({ config, genre, sort, page, onPage }) => {
 
 /**
  * Shared layout for the TV Shows and Movies pages: a title bar with a genre
- * picker; without a genre, a featured hero and rows; with one, a sortable grid.
+ * picker and filters; with none picked, a featured hero and rows; else a sortable grid.
  * Pass a config object that stays the same between renders (define it outside the component):
  *
  *   title, noun          "TV Shows", "TV shows"
  *   rows                 [{ list, title }] — the first one feeds the hero
  *   getList(list)        -> { results }
  *   getGenres()          -> [{ id, name }]
- *   discover(params)     -> { results, page, totalPages }   params: { genre, sort, page }
+ *   filters              the advanced filters (Pro and Premium), see config/filters.js
+ *   discover(params)     -> { results, page, totalPages }   params: { genre, sort, page, year, minRating, length, language }
  *   renderCard(item)     the card for one item
  *   linkTo(item)         its page, for the hero's "More info"
  *   heroEyebrow, listType, description
@@ -118,6 +136,18 @@ const CatalogPage = ({ config }) => {
   const sort = params.get("sort") || "popular";
   const page = Math.max(parseInt(params.get("page"), 10) || 1, 1);
   const [genres, setGenres] = useState([]);
+
+  // Advanced filters in the URL; values that aren't on offer are ignored
+  const filters = Object.fromEntries(
+    config.filters.map((f) => [f.key, params.get(f.key)]).filter(([key, value]) => config.filters.find((f) => f.key === key).options.some((o) => o.value === value))
+  );
+  const filterCount = Object.keys(filters).length;
+  const [filtersOpen, setFiltersOpen] = useState(filterCount > 0);
+  const { user } = useContext(AuthContext);
+  const { account, loading: accountLoading } = useAccount();
+  const { isKids } = useProfiles();
+  // If the account couldn't be loaded, leave the decision to the server
+  const locked = !user || (account ? !account.limits?.filters : false);
 
   useEffect(() => {
     config.getGenres().then(setGenres).catch(() => {});
@@ -139,6 +169,14 @@ const CatalogPage = ({ config }) => {
     window.scrollTo({ top: 0 });
   };
 
+  const clearFilters = () => {
+    const next = new URLSearchParams(params);
+    [...config.filters.map((f) => f.key), "page"].forEach((key) => next.delete(key));
+    setParams(next);
+  };
+
+  const showGrid = Boolean(genre || filterCount);
+  const query = new URLSearchParams({ ...(genre && { genre }), ...filters, sort, page }).toString();
   const currentGenre = genre ? genreName(Number(genre)) : null;
   const id = config.noun.replace(/\W+/g, "-");
 
@@ -149,8 +187,8 @@ const CatalogPage = ({ config }) => {
         <meta name="description" content={config.description} />
       </Helmet>
 
-      {/* Page title bar with the genre picker, under the navbar like on streaming sites */}
-      <div className={`z-20 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 sm:px-8 lg:px-14 ${genre ? "pt-24 pb-6" : "absolute inset-x-0 top-16 pt-4 lg:top-[68px]"}`}>
+      {/* Page title bar with the genre picker and filters, under the navbar like on streaming sites */}
+      <div className={`z-20 flex flex-wrap items-center gap-x-6 gap-y-3 px-4 sm:px-8 lg:px-14 ${showGrid || filtersOpen ? "pt-24 pb-6" : "absolute inset-x-0 top-16 pt-4 lg:top-[68px]"}`}>
         <h1 className="font-display text-3xl font-extrabold text-mm-ink md:text-4xl">
           {currentGenre ? (
             <>
@@ -171,7 +209,7 @@ const CatalogPage = ({ config }) => {
             </option>
           ))}
         </select>
-        {genre && (
+        {showGrid && (
           <>
             <label htmlFor={`${id}-sort`} className="sr-only">
               Sort by
@@ -190,10 +228,33 @@ const CatalogPage = ({ config }) => {
             </select>
           </>
         )}
+        {/* A Kids profile isn't asked to upgrade */}
+        {!accountLoading && !(isKids && locked) && (
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((open) => !open)}
+            aria-expanded={filtersOpen}
+            aria-controls={`${id}-filters`}
+            className={`${selectClass} flex cursor-pointer items-center gap-2 hover:border-mm-ink`}
+          >
+            <FiSliders aria-hidden="true" /> Filters{filterCount > 0 && ` (${filterCount})`}
+          </button>
+        )}
+        {filtersOpen && !accountLoading && !(isKids && locked) && (
+          <FilterPanel id={`${id}-filters`} filters={config.filters} values={filters} locked={locked} onChange={setParam} onClear={clearFilters} />
+        )}
       </div>
 
-      {genre ? (
-        <CatalogGrid config={config} genre={genre} sort={sort} page={page} onPage={goToPage} />
+      {filterCount > 0 && accountLoading ? (
+        <Spinner fullPage label={`Loading ${config.noun}`} />
+      ) : filterCount > 0 && locked ? (
+        <Notice title="This view uses filters" text={isKids ? "They aren't available here." : "Filtering by year, rating, length and language comes with Pro and Premium."}>
+          <Button variant="secondary" onClick={clearFilters}>
+            Show without filters
+          </Button>
+        </Notice>
+      ) : showGrid ? (
+        <CatalogGrid config={config} query={query} onPage={goToPage} onClear={filterCount > 0 ? clearFilters : null} />
       ) : (
         <CatalogRows config={config} genreName={genreName} />
       )}

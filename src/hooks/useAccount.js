@@ -13,6 +13,11 @@ const load = (uid) => {
   return cached.promise;
 };
 
+// Call when the plan has just changed, so the next component that asks loads it again
+export const forgetAccount = () => {
+  cached = { uid: null, promise: null };
+};
+
 /**
  * const { account, isAdmin, isSuperAdmin, loading } = useAccount();
  * isAdmin is true for admins and the super admin.

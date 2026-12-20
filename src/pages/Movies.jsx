@@ -1,4 +1,5 @@
 import * as api from "../api/api";
+import { FILM_FILTERS } from "../config/filters";
 import CatalogPage from "../components/browse/CatalogPage";
 import FilmCard from "../components/film/FilmCard";
 import MembersMoviesRow from "../components/film/MembersMoviesRow";
@@ -18,6 +19,7 @@ const MOVIES_CONFIG = {
   ],
   getList: (list) => api.getFilmList(list),
   getGenres: api.getFilmGenres,
+  filters: FILM_FILTERS,
   discover: api.discoverFilms,
   renderCard: (film) => <FilmCard film={film} />,
   linkTo: (film) => `/film/${film.id}`,
