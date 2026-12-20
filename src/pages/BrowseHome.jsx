@@ -9,6 +9,14 @@ import useProfiles from "../hooks/useProfiles";
 
 const filmCard = (film) => <FilmCard film={film} />;
 const seriesCard = (series) => <SeriesCard series={series} />;
+// A series the profile is in the middle of: which episode comes next, opening its season
+const nextCard = (item) => (
+  <div className="flex flex-col gap-1.5">
+    <SeriesCard series={item} badge={item.note} to={item.page} />
+    <p className="truncate text-xs text-mm-muted">{item.next.name}</p>
+  </div>
+);
+const toNextItem = (item) => ({ ...item, note: `S${item.next.season} E${item.next.episode}`, page: `/tv/${item.id}?season=${item.next.season}` });
 const memberCard = (movie) => <PosterCard movie={movie} />;
 // "Recently viewed" mixes all three kinds of title
 const anyCard = (item) => (item.type === "film" ? filmCard(item) : item.type === "series" ? seriesCard(item) : memberCard(item));
@@ -21,6 +29,8 @@ const SEE_MEMBERS = { label: "See all", to: "/movies/community" };
 // `because: n` is the place of the nth "Because you liked / watched …" row (hidden until there is one).
 const ROWS = [
   { id: "films-trending", title: "Trending movies this week", load: () => api.getFilmList("trending"), renderItem: filmCard, skipHero: true },
+  // From the episodes the profile has ticked off; hidden until there is one to watch next
+  { id: "next-episode", title: "Next episode", nextUp: true, renderItem: nextCard },
   // The profile's own history; empty (so hidden) until it has opened a few titles
   { id: "recently-viewed", title: "Recently viewed", load: () => api.getHistory(20), renderItem: anyCard, getKey: anyKey },
   { id: "because-1", because: 0, renderItem: anyCard },
@@ -63,12 +73,14 @@ const BrowseHome = () => {
   const [items, setItems] = useState({}); // row id -> items
   const [heroPicks, setHeroPicks] = useState([]); // titles an admin chose; none = trending
   const [because, setBecause] = useState([]); // "Because you liked / watched …" rows
+  const [nextUp, setNextUp] = useState([]); // series with an episode to watch next
   const { isKids } = useProfiles();
 
   useEffect(() => {
     // Each row loads on its own, so one failing request doesn't blank the page
     api.getHeroPicks().then((r) => setHeroPicks(r.items || []), () => {});
     // These take longer to work out, so the page doesn't wait for them
+    api.getNextEpisodes().then((r) => setNextUp((r.items || []).map(toNextItem)), () => {});
     api.getRecommendations().then((r) => setBecause(r.rows || []), () => {});
     Promise.allSettled(LISTS.map((row) => row.load()))
       .then((results) => {
@@ -86,6 +98,7 @@ const BrowseHome = () => {
   const hero = heroPicks.length ? heroPicks : pickHero(items["films-trending"], items["tv-trending"]);
   const inHero = new Set(hero.map((h) => `${h.type}-${h.id}`));
   const itemsFor = (row) => {
+    if (row.nextUp) return nextUp;
     if (row.because !== undefined) return because[row.because]?.items;
     return row.skipHero ? (items[row.id] || []).filter((t) => !inHero.has(`${t.type}-${t.id}`)) : items[row.id];
   };

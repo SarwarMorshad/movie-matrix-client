@@ -185,6 +185,12 @@ export const clearHistory = () => data(api.delete("/history/me"));
 // "Because you liked / watched …" rows -> { rows: [{ because: { type, id, title, reason: "liked" | "watched" }, items }] }
 export const getRecommendations = () => data(api.get("/recommendations/me"));
 
+// ---------- Watched episodes, for the profile in use ----------
+export const getWatchedEpisodes = (seriesId) => data(api.get(`/episodes/me/${seriesId}`)); // -> { watched: { season: [episode] } }
+// { season, episode?, watched } -> { watched }; without `episode` it's the whole season
+export const setEpisodeWatched = (seriesId, change) => data(api.put(`/episodes/me/${seriesId}`, change));
+export const getNextEpisodes = () => data(api.get("/episodes/me/next")); // -> { items: [{ ...card, next: { season, episode, name, airDate } }] }
+
 // ---------- Like / dislike, for the profile in use ----------
 // type: film | series | movie; value: "like" | "dislike" | null (no answer)
 export const getLike = (type, id) => data(api.get(`/likes/me/${type}/${id}`)); // -> { value }
