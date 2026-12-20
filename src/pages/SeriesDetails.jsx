@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { FaPlay } from "react-icons/fa";
 import * as api from "../api/api";
 import useRecordView from "../hooks/useRecordView";
+import useReminders from "../hooks/useReminders";
 import KidsBlocked from "../components/kids/KidsBlocked";
 import { Button, MediaRow, Spinner, TrailerModal } from "../components/ui";
 import SeriesCard from "../components/tv/SeriesCard";
@@ -11,9 +12,11 @@ import SeasonEpisodes from "../components/tv/SeasonEpisodes";
 import CastRow from "../components/tv/CastRow";
 import LikeButtons from "../components/common/LikeButtons";
 import MyListButton from "../components/common/MyListButton";
+import RemindButton from "../components/releases/RemindButton";
 import WhereToWatch from "../components/common/WhereToWatch";
 import TitleReviews from "../components/reviews/TitleReviews";
 import { formatRating, formatRuntime } from "../utils/format";
+import { isReleased } from "../utils/releaseDates";
 
 const Fact = ({ label, children }) =>
   children ? (
@@ -29,6 +32,8 @@ const SeriesDetails = () => {
   const [series, setSeries] = useState(null);
   const [status, setStatus] = useState("loading"); // loading | ready | notFound | kids | error
   useRecordView("series", id, status === "ready");
+  const upcoming = status === "ready" && Boolean(series.firstAirDate) && !isReleased(series.firstAirDate);
+  const reminders = useReminders({ enabled: upcoming });
   const [trailerOpen, setTrailerOpen] = useState(false);
 
   useEffect(() => {
@@ -130,6 +135,7 @@ const SeriesDetails = () => {
                 Play trailer
               </Button>
             )}
+            {upcoming && <RemindButton size="lg" item={series} reminders={reminders} />}
             <MyListButton type="series" id={series.id} />
             <LikeButtons type="series" id={series.id} />
           </div>

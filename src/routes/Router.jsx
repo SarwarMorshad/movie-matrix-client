@@ -21,6 +21,7 @@ import PlanSuccess from "../pages/PlanSuccess";
 import FilmDetails from "../pages/FilmDetails";
 import Person from "../pages/Person";
 import Search from "../pages/Search";
+import NewUpcoming from "../pages/NewUpcoming";
 import Surprise from "../pages/Surprise";
 import Profiles from "../pages/Profiles";
 import AdminUsers from "../pages/admin/AdminUsers";
@@ -158,6 +159,10 @@ const router = createBrowserRouter([
             <Surprise />
           </PrivateRoute>
         ), // one random title to suit the profile
+      },
+      {
+        path: "/new",
+        element: <NewUpcoming />, // films and series by release date, and reminders
       },
       {
         path: "/search",
