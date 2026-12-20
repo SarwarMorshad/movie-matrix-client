@@ -4,9 +4,11 @@ import { FiChevronDown, FiEdit2, FiFilm, FiHeart, FiLock, FiLogOut, FiPlus, FiSh
 import { AuthContext } from "../../context/AuthContext";
 import Logo from "./Logo";
 import NavSearch from "./NavSearch";
+import NotificationBell from "./NotificationBell";
 import ProfileAvatar from "../profiles/ProfileAvatar";
 import useProfiles from "../../hooks/useProfiles";
 import useAccount from "../../hooks/useAccount";
+import useDismiss from "../../hooks/useDismiss";
 import { hasHero } from "../../utils/heroPages";
 
 // Netflix-style top bar: transparent over the home hero, solid once you scroll,
@@ -21,29 +23,6 @@ const NAV_LINKS = [
   { to: "/my-collection", label: "My Collection", auth: true, notForKids: true },
   { to: "/surprise", label: "Surprise me", auth: true, icon: <FiShuffle aria-hidden="true" className="mr-1.5 inline align-[-2px]" /> },
 ];
-
-// Closes a popup on outside click, when Tab leaves it, or on Escape (back to the button that opened it)
-const useDismiss = (open, setOpen, ref) => {
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
-    };
-    const closeOnEscape = (e) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      ref.current?.querySelector("button")?.focus();
-    };
-    document.addEventListener("mousedown", closeOutside);
-    document.addEventListener("focusin", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("mousedown", closeOutside);
-      document.removeEventListener("focusin", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open, setOpen, ref]);
-};
 
 // "Browse" dropdown that replaces the links on small screens
 const BrowseMenu = ({ links }) => {
@@ -208,7 +187,7 @@ const ProfileMenu = ({ user, onLogout }) => {
 
 const Navbar = () => {
   const { user, logOut } = useContext(AuthContext);
-  const { isKids } = useProfiles();
+  const { current, isKids } = useProfiles();
   const { pathname } = useLocation();
   const [scrolled, setScrolled] = useState(false);
 
@@ -236,7 +215,7 @@ const Navbar = () => {
       <nav aria-label="Main" className="flex h-16 items-center gap-2.5 px-4 sm:gap-6 sm:px-8 lg:h-[68px] lg:px-14">
         <Logo compact={!minimal} />
         {isKids && (
-          <span className="rounded-full max-[359px]:hidden bg-mm-accent px-2.5 py-0.5 font-display text-xs font-extrabold tracking-wider text-mm-on-accent uppercase sm:-ml-3">
+          <span className="rounded-full max-[419px]:hidden bg-mm-accent px-2.5 py-0.5 font-display text-xs font-extrabold tracking-wider text-mm-on-accent uppercase sm:-ml-3">
             Kids
           </span>
         )}
@@ -263,8 +242,13 @@ const Navbar = () => {
           </>
         )}
 
-        <div className="ml-auto flex items-center gap-2.5 sm:gap-5">
-          {!minimal && <NavSearch />}
+        <div className={`ml-auto flex items-center sm:gap-5 ${isKids ? "gap-1.5" : "gap-2.5"}`}>
+          {!minimal && (
+            <div className="flex items-center sm:gap-2">
+              <NavSearch />
+              {user && <NotificationBell key={current?.id ?? "none"} />}
+            </div>
+          )}
           {isKids && (
             <Link
               to="/profiles"
